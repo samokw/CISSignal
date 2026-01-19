@@ -32,7 +32,7 @@ variables:
 
   # Increase heap memory to avoid Java heap space errors during resource merging
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=2"
-  _JAVA_OPTIONS: "-Xmx4g"
+  _JAVA_OPTIONS: "-Xmx6g"
 # Packages installation before running script
 before_script:
   - apt-get --quiet update --yes
