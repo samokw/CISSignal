@@ -30,9 +30,8 @@ variables:
   # when the script was last modified for latest compileSdkVersion, it was which is written down below
   ANDROID_SDK_TOOLS: "9477386"
 
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1g -Dorg.gradle.workers.max=2"
-  _JAVA_OPTIONS: "-Xmx1g"
-
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1536m -Dorg.gradle.workers.max=1"
+  _JAVA_OPTIONS: "-Xmx1536m"
 # Packages installation before running script
 before_script:
   - apt-get --quiet update --yes
@@ -71,7 +70,7 @@ assembleDebug:
   interruptible: true
   stage: build
   script:
-    - ./gradlew assembleDebug
+    - ./gradlew assembleDebug --no-daemon
   artifacts:
     paths:
       - app/build/outputs/
@@ -82,4 +81,4 @@ debugTests:
   interruptible: true
   stage: test
   script:
-    - ./gradlew testDebug -Pci --console=plain
+    - ./gradlew testDebug --no-daemon -Pci --console=plain
