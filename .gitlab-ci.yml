@@ -10,7 +10,6 @@
 image: eclipse-temurin:17-jdk-jammy
 
 stages:
-  - diagnostics
   - build
   - test
 
@@ -32,7 +31,7 @@ variables:
   ANDROID_SDK_TOOLS: "9477386"
 
   # Increase heap memory to avoid Java heap space errors during resource merging
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=2"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=2"
   _JAVA_OPTIONS: "-Xmx4g"
 # Packages installation before running script
 before_script:
@@ -64,19 +63,6 @@ before_script:
 
   # Not necessary, but just for surity
   - chmod +x ./gradlew
-
-check_runner:
-  stage: diagnostics
-  script:
-    - echo "=== Memory Info ==="
-    - free -h
-    - cat /proc/meminfo | head -20
-    - echo "=== CPU Info ==="
-    - nproc
-    - cat /proc/cpuinfo | grep "model name" | head -1
-    - echo "=== Disk Space ==="
-    - df -h
-  allow_failure: true
 
 # Make Project
 assembleDebug:
