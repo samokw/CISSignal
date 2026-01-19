@@ -30,9 +30,9 @@ variables:
   # when the script was last modified for latest compileSdkVersion, it was which is written down below
   ANDROID_SDK_TOOLS: "9477386"
 
-  # Memory settings tuned for container limits
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=512m -XX:+UseG1GC -XX:+UseStringDeduplication -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false"
-  _JAVA_OPTIONS: "-Xmx512m"
+  # Heap reduced to 2.5g to leave room for OS/tools within container limit
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2560m -XX:MaxMetaspaceSize=384m -XX:+UseG1GC -XX:+UseStringDeduplication -XX:G1HeapRegionSize=16m -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dorg.gradle.caching=false -Dkotlin.incremental=false"
+  _JAVA_OPTIONS: "-Xmx384m"
 # Packages installation before running script
 before_script:
   - apt-get --quiet update --yes
