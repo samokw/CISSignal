@@ -30,6 +30,9 @@ variables:
   # when the script was last modified for latest compileSdkVersion, it was which is written down below
   ANDROID_SDK_TOOLS: "9477386"
 
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1g -Dorg.gradle.workers.max=2"
+  _JAVA_OPTIONS: "-Xmx1g"
+
 # Packages installation before running script
 before_script:
   - apt-get --quiet update --yes
