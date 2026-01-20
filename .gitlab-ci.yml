@@ -13,6 +13,11 @@ stages:
   - build
   - test
 
+cache:
+  key: gradle
+  paths:
+    - .gradle/
+
 variables:
 
   # ANDROID_COMPILE_SDK is the version of Android you're compiling with.
@@ -30,8 +35,8 @@ variables:
   # when the script was last modified for latest compileSdkVersion, it was which is written down below
   ANDROID_SDK_TOOLS: "9477386"
 
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dorg.gradle.workers.max=2"
-  _JAVA_OPTIONS: "-Xmx4096m"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1536m -Dorg.gradle.workers.max=1"
+  _JAVA_OPTIONS: "-Xmx1536m"
 # Packages installation before running script
 before_script:
   - apt-get --quiet update --yes
@@ -50,6 +55,7 @@ before_script:
   - unzip -q -d "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools.zip"
   - mv -T "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/tools"
   - export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin
+  - export GRADLE_USER_HOME="$CI_PROJECT_DIR/.gradle"
 
   # Nothing fancy here, just checking sdkManager version
   - sdkmanager --version
@@ -63,12 +69,17 @@ before_script:
   # Not necessary, but just for surity
   - chmod +x ./gradlew
 
+
+
 # Make Project
 assembleDebug:
   interruptible: true
   stage: build
+  variables:
+    KUBERNETES_MEMORY_REQUEST: "3Gi"
+    KUBERNETES_MEMORY_LIMIT: "3Gi"
   script:
-    - ./gradlew clean build
+    - ./gradlew assembleDebug --no-daemon
   artifacts:
     paths:
       - app/build/outputs/
@@ -80,4 +91,4 @@ debugTests:
   stage: test
   allow_failure: true
   script:
-    - ./gradlew clean test
+    - ./gradlew testDebug --no-daemon -Pci --console=plain
