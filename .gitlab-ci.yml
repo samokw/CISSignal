@@ -33,8 +33,10 @@ build:
   script:
     - ./gradlew qa  # Equivalent of GitHub's `run: ./gradlew qa`
   only:
+    - merge_requests  # Run this job for merge requests only
+  except:
     - main
-    - /^7\./  # Equivalent of GitHub's "7.**" branch pattern
+    - /^7\./  # Avoid running on the main branch or version branches directly
 
 # Optional: Archive the reports if the build fails (this works similarly to the GitHub Action that uploads artifacts)
 archive_reports:
