@@ -2,30 +2,53 @@ image: eclipse-temurin:17-jdk-jammy
 
 stages:
   - build
+  - test
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
   _JAVA_OPTIONS: "-Xmx4g"
+  ANDROID_COMPILE_SDK: "36"
+  ANDROID_BUILD_TOOLS: "35.0.0"
+  ANDROID_SDK_TOOLS: "9477386"
 
 cache:
   paths:
     - .gradle/
 
 before_script:
-  - apt-get update -qq
-  - apt-get install -y wget unzip git
-  - chmod +x gradlew
+  - apt-get update -qq && apt-get install -y git wget unzip
+  - chmod +x ./gradlew
+  - export ANDROID_HOME="$CI_PROJECT_DIR/android-sdk-root"
+  - mkdir -p "$ANDROID_HOME"
+  - wget --no-verbose --output-document=$ANDROID_HOME/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip
+  - unzip -q -d "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools.zip"
+  - mv -T "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/tools"
+  - export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin
+  - sdkmanager --version
+  - yes | sdkmanager --licenses > /dev/null || true
+  - sdkmanager "platforms;android-${ANDROID_COMPILE_SDK}" "platform-tools" "build-tools;${ANDROID_BUILD_TOOLS}"
 
-build:
+assembleDebug:
   stage: build
   script:
-    - ./gradlew qa --no-daemon
+    - ./gradlew assembleDebug --no-daemon
+  artifacts:
+    when: on_failure
+    paths:
+      - app/build/outputs/
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "main"
-    - if: $CI_COMMIT_BRANCH =~ /^7\./
+    - if: $CI_COMMIT_BRANCH # runs for any branch
+    - when: always
+
+debugTests:
+  stage: test
+  script:
+    - ./gradlew testDebug --no-daemon -Pci --console=plain
   artifacts:
     when: on_failure
     paths:
       - "**/build/reports"
+  rules:
+    - if: $CI_COMMIT_BRANCH # runs for any branch
+    - when: always
