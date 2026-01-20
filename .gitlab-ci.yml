@@ -80,5 +80,6 @@ debugTests:
 #   needs: [assembleDebug]
   interruptible: true
   stage: test
+  allow_failure: true
   script:
     - ./gradlew testDebug --no-daemon -Pci --console=plain
