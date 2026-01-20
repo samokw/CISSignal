@@ -4,51 +4,28 @@ stages:
   - build
 
 variables:
-  # Gradle cache directory
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
-  # Android SDK directory (add this if you need to use Android SDK tools)
-  ANDROID_HOME: "$CI_PROJECT_DIR/android-sdk-root"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+  _JAVA_OPTIONS: "-Xmx4g"
+
+cache:
+  paths:
+    - .gradle/
 
 before_script:
-  # Install necessary dependencies
   - apt-get update -qq
   - apt-get install -y wget unzip git
-  - curl -sSL https://get.sdkman.io | bash
-  - source ~/.sdkman/bin/sdkman-init.sh
-  - sdk install gradle  # Install Gradle if it's not installed
-
-  # Set up the Android SDK (if required)
-  - export ANDROID_HOME=$CI_PROJECT_DIR/android-sdk-root
-  - install -d $ANDROID_HOME
-  - wget --no-verbose --output-document=$ANDROID_HOME/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
-  - unzip -q -d "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools.zip"
-  - mv -T "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/tools"
-  - export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin
-  - sdkmanager --version
-  - yes | sdkmanager --licenses > /dev/null || true
-  - sdkmanager "platform-tools" "build-tools;35.0.0" "platforms;android-36"
+  - chmod +x gradlew
 
 build:
   stage: build
   script:
-    - ./gradlew qa  # Equivalent of GitHub's `run: ./gradlew qa`
-  only:
-    - merge_requests  # Run this job for merge requests only
-  except:
-    - main
-    - /^7\./  # Avoid running on the main branch or version branches directly
-
-# Optional: Archive the reports if the build fails (this works similarly to the GitHub Action that uploads artifacts)
-archive_reports:
-  stage: build
-  script:
-    - |
-      if [ $? -ne 0 ]; then
-        mkdir -p "$CI_PROJECT_DIR/reports"
-        cp -r */build/reports "$CI_PROJECT_DIR/reports"
-        # Upload the reports as an artifact
-        curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" --upload-file "$CI_PROJECT_DIR/reports" "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/generic/reports/$(date +'%Y%m%d%H%M%S')"
-      fi
-  only:
-    - main
-    - /^7\./
+    - ./gradlew qa --no-daemon
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH =~ /^7\./
+  artifacts:
+    when: on_failure
+    paths:
+      - "**/build/reports"
