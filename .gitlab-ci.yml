@@ -34,6 +34,8 @@ before_script:
   - chmod +x ./gradlew
 
 assembleDebug:
+  only:
+    - merge_requests
   interruptible: true
   stage: build
   timeout: 2h
@@ -45,6 +47,8 @@ assembleDebug:
     - zip -r app/build/outputs/apk.zip app/build/outputs/apk/playProd/debug/Signal-Android-play-prod-universal-debug.apk  # Zip only the universal prod APK
 
 debugTests:
+  only:
+    - merge_requests
   interruptible: true
   stage: test
   timeout: 2h
