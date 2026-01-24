@@ -4073,6 +4073,7 @@ class ConversationFragment :
     override fun onActionSelected(action: ConversationReactionOverlay.Action) {
       when (action) {
         ConversationReactionOverlay.Action.REPLY -> handleReplyToMessage(conversationMessage)
+        ConversationReactionOverlay.Action.TRANSCRIBE -> handleReplyToMessage(conversationMessage)
         ConversationReactionOverlay.Action.EDIT -> handleEditMessage(conversationMessage)
         ConversationReactionOverlay.Action.FORWARD -> handleForwardMessageParts(conversationMessage.multiselectCollection.toSet())
         ConversationReactionOverlay.Action.RESEND -> handleResend(conversationMessage)
@@ -4085,6 +4086,9 @@ class ConversationFragment :
         ConversationReactionOverlay.Action.END_POLL -> handleEndPoll(conversationMessage.messageRecord.getPoll()?.id)
         ConversationReactionOverlay.Action.PIN_MESSAGE -> handlePinMessage(conversationMessage)
         ConversationReactionOverlay.Action.UNPIN_MESSAGE -> handleUnpinMessage(conversationMessage.messageRecord.id)
+        else -> {
+
+        }
       }
     }
   }

@@ -55,6 +55,10 @@ public final class MenuState {
     return reply;
   }
 
+  public boolean shouldShowTranscribeAction() {
+      return reply;
+  }
+
   public boolean shouldShowDetailsAction() {
     return details;
   }
