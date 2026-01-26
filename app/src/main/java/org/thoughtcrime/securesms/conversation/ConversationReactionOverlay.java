@@ -690,7 +690,7 @@ public final class ConversationReactionOverlay extends FrameLayout {
     }
 
     if (menuState.shouldShowTranscribeAction()) {
-        items.add(new ActionItem(R.drawable.symbol_reply_24, "Transcribe", () -> handleActionItemClicked(Action.TRANSCRIBE)));
+        items.add(new ActionItem(R.drawable.symbol_reply_24, getResources().getString(R.string.conversation_selection__menu_transcribe), () -> handleActionItemClicked(Action.TRANSCRIBE)));
     }
 
     if (menuState.shouldShowEditAction()) {

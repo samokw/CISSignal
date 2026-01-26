@@ -2702,6 +2702,57 @@ class ConversationFragment :
     inputPanel.clickOnComposeInput()
   }
 
+  private fun handleTranscribeMessage(conversationMessage: ConversationMessage) {
+    val messageRecord = conversationMessage.messageRecord
+
+    Log.d(TAG, "message id: ${messageRecord.id}")
+    Log.d(TAG, "is mms??: ${messageRecord.isMms}")
+
+    //if multimedia message, get and examine slide deck
+    if (messageRecord.isMms) {
+      val mmsRecord = messageRecord as MmsMessageRecord
+      val slideDeck = mmsRecord.slideDeck
+
+      Log.d(TAG, "number of slides: ${slideDeck.slides.size}")
+
+      // Check for audio slide
+      val audioSlide = slideDeck.audioSlide
+
+      if (audioSlide != null) {
+        Log.d(TAG, "AUDIO FOUND")
+        Log.d(TAG, "Content Type: ${audioSlide.contentType}")
+
+
+
+        // Check if it's a voice note
+        val isVoiceNote = audioSlide.asAttachment().voiceNote
+        Log.d(TAG, "Is Voice Note??: $isVoiceNote")
+
+        if (isVoiceNote) {
+          Log.d(TAG, "***VOICE MESSAGE CONFIRMED")
+          Log.d(TAG, "Ready to transcribe from URI: ${audioSlide.uri}")
+          // TODO: Start transcription here
+          Log.d(TAG, "TRANSCRIBE HERE")
+//          transcribeAudio(audioSlide.uri)
+        } else {
+          Log.d(TAG, "not a voice note")
+        }
+      } else {
+        Log.d(TAG, "no audio slide")
+      }
+
+      // Log all slides to see what's in the message
+      slideDeck.slides.forEachIndexed { index, slide ->
+        Log.d(TAG, "Slide $index: ${slide.javaClass.simpleName} - hasAudio: ${slide.hasAudio()}")
+      }
+    }
+
+
+
+  }
+
+
+
   private fun handleEditMessage(conversationMessage: ConversationMessage) {
     val isNoteToSelf = viewModel.recipientSnapshot?.isSelf ?: false
     if (!isNoteToSelf && !MessageConstraintsUtil.isWithinMaxEdits(conversationMessage.messageRecord)) {
@@ -4073,7 +4124,7 @@ class ConversationFragment :
     override fun onActionSelected(action: ConversationReactionOverlay.Action) {
       when (action) {
         ConversationReactionOverlay.Action.REPLY -> handleReplyToMessage(conversationMessage)
-        ConversationReactionOverlay.Action.TRANSCRIBE -> handleReplyToMessage(conversationMessage)
+        ConversationReactionOverlay.Action.TRANSCRIBE -> handleTranscribeMessage(conversationMessage)
         ConversationReactionOverlay.Action.EDIT -> handleEditMessage(conversationMessage)
         ConversationReactionOverlay.Action.FORWARD -> handleForwardMessageParts(conversationMessage.multiselectCollection.toSet())
         ConversationReactionOverlay.Action.RESEND -> handleResend(conversationMessage)
