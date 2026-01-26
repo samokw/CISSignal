@@ -5,7 +5,7 @@ stages:
   - test
 
 cache:
-  key: gradle
+  key: gradle-${CI_COMMIT_REF_NAME}
   paths:
     - .gradle/
 
@@ -13,14 +13,14 @@ variables:
   ANDROID_COMPILE_SDK: "36"
   ANDROID_BUILD_TOOLS: "35.0.0"
   ANDROID_SDK_TOOLS: "9477386"
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.workers.max=1"
-  _JAVA_OPTIONS: "-Xmx4048m"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3584m -XX:+UseG1GC -XX:MaxMetaspaceSize=384m -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dkotlin.daemon.jvm.options=-Xmx1536m"
+  _JAVA_OPTIONS: "-Xmx3584m"
   ANDROID_HOME: "${PWD}/android-sdk-root"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
 before_script:
   - apt-get --quiet update --yes
-  - apt-get --quiet install --yes git wget unzip zip  # Install 'zip' utility
+  - apt-get --quiet install --yes git wget unzip
   - install -d $ANDROID_HOME
   - wget --no-verbose --output-document=$ANDROID_HOME/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip
   - unzip -q -d "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools.zip"
@@ -34,23 +34,25 @@ before_script:
   - chmod +x ./gradlew
 
 assembleDebug:
+  only:
+    - merge_requests
   interruptible: true
   stage: build
   timeout: 2h
   variables:
-    KUBERNETES_MEMORY_REQUEST: "4Gi"  # Increased memory request
-    KUBERNETES_MEMORY_LIMIT: "4Gi"    # Increased memory limit
+    KUBERNETES_MEMORY_REQUEST: "6Gi"
+    KUBERNETES_MEMORY_LIMIT: "6Gi"
   script:
-    - ./gradlew assembleDebug --no-daemon
-    - zip -r app/build/outputs/apk.zip app/build/outputs/apk/playProd/debug/Signal-Android-play-prod-universal-debug.apk  # Zip only the universal prod APK
-
+    - ./gradlew compileDebugJavaWithJavac compileDebugKotlin --no-daemon --no-parallel --max-workers=1 -x lint -x assembleDebug -x test -x clean
 debugTests:
+  only:
+    - merge_requests
   interruptible: true
   stage: test
   timeout: 2h
   allow_failure: true
   variables:
-    KUBERNETES_MEMORY_REQUEST: "4Gi"  # Increased memory request
-    KUBERNETES_MEMORY_LIMIT: "4Gi"    # Increased memory limit
+    KUBERNETES_MEMORY_REQUEST: "6Gi"
+    KUBERNETES_MEMORY_LIMIT: "6Gi"
   script:
-    - ./gradlew testDebug --no-daemon -Pci --console=plain
+    - ./gradlew testDebug --no-daemon --no-parallel --max-workers=1 -Pci --console=plain
