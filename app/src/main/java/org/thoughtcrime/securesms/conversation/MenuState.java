@@ -19,6 +19,8 @@ public final class MenuState {
 
   private final boolean forward;
   private final boolean reply;
+
+  private final boolean transcribe;
   private final boolean details;
   private final boolean saveAttachment;
   private final boolean resend;
@@ -45,6 +47,7 @@ public final class MenuState {
     pollTerminate  = builder.pollTerminate;
     pinMessage     = builder.pinMessage;
     unpinMessage   = builder.unpinMessage;
+    transcribe     = builder.transcribe;
   }
 
   public boolean shouldShowForwardAction() {
@@ -56,7 +59,7 @@ public final class MenuState {
   }
 
   public boolean shouldShowTranscribeAction() {
-      return reply;
+      return transcribe;
   }
 
   public boolean shouldShowDetailsAction() {
@@ -125,6 +128,7 @@ public final class MenuState {
     boolean hasPollTerminate = false;
     boolean canPinMessage    = false;
     boolean canUnpinMessage  = false;
+    boolean hasVoiceRec      = false;
 
     for (MultiselectPart part : selectedParts) {
       MessageRecord messageRecord = part.getMessageRecord();
@@ -173,6 +177,19 @@ public final class MenuState {
 
       if (MessageRecordUtil.hasPoll(messageRecord) && !MessageRecordUtil.getPoll(messageRecord).getHasEnded() && messageRecord.isOutgoing()) {
         hasPollTerminate = true;
+      }
+
+      if (messageRecord.isMms()){
+          MmsMessageRecord mmsRecord = (MmsMessageRecord) messageRecord;
+          if (mmsRecord.getSlideDeck() != null && mmsRecord.getSlideDeck().getAudioSlide() != null) {
+              if (mmsRecord.getSlideDeck().getAudioSlide().asAttachment().voiceNote) {
+                  hasVoiceRec = true;
+                  System.out.println("HAS VOICE REC");
+              }
+              else {
+                  System.out.println("DOESNT HAVE VOICE REC");
+              }
+          }
       }
 
       if (RemoteConfig.sendPinnedMessages() && !messageRecord.isPending() && messageRecord.getPinnedUntil() == 0 && !conversationRecipient.isReleaseNotes() && canEditGroupInfo && !hasGift) {
@@ -242,6 +259,7 @@ public final class MenuState {
                   .shouldShowPollTerminate(hasPollTerminate)
                   .shouldShowPinMessage(canPinMessage)
                   .shouldShowUnpinMessage(canUnpinMessage)
+                  .shouldShowTranscribeAction(hasVoiceRec)
                   .build();
   }
 
@@ -290,6 +308,8 @@ public final class MenuState {
     private boolean pinMessage;
     private boolean unpinMessage;
 
+    private boolean transcribe;
+
     @NonNull Builder shouldShowForwardAction(boolean forward) {
       this.forward = forward;
       return this;
@@ -298,6 +318,11 @@ public final class MenuState {
     @NonNull Builder shouldShowReplyAction(boolean reply) {
       this.reply = reply;
       return this;
+    }
+    
+    @NonNull Builder shouldShowTranscribeAction(boolean transcribe){
+        this.transcribe = transcribe;
+        return this;
     }
 
     @NonNull Builder shouldShowDetailsAction(boolean details) {
