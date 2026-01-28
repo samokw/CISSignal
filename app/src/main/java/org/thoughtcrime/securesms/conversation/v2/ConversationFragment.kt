@@ -222,6 +222,7 @@ import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryResults
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryViewModelV2
 import org.thoughtcrime.securesms.conversation.v2.computed.ConversationMessageComputeWorkers
 import org.thoughtcrime.securesms.conversation.v2.data.AvatarDownloadStateCache
+import org.thoughtcrime.securesms.conversation.v2.data.ConversationElementKey
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElement
 import org.thoughtcrime.securesms.conversation.v2.groups.ConversationGroupCallViewModel
 import org.thoughtcrime.securesms.conversation.v2.groups.ConversationGroupViewModel
@@ -2734,6 +2735,14 @@ class ConversationFragment :
           // TODO: Start transcription here
           Log.d(TAG, "TRANSCRIBE HERE")
 //          transcribeAudio(audioSlide.uri)
+
+          val result = "The transcribed text results for messages"
+
+
+          viewModel.updateTranscription(messageRecord.id, result)
+
+          val key = ConversationElementKey.forMessage(messageRecord.id)
+          viewModel.pagingController.onDataItemChanged(key)
         } else {
           Log.d(TAG, "not a voice note")
         }

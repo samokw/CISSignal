@@ -1295,6 +1295,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       audioViewStub.get().setDownloadClickListener(singleDownloadClickListener);
       audioViewStub.get().setOnLongClickListener(passthroughClickListener);
 
+
+      audioViewStub.get().setTranscription(messageRecord.getBody());
+
       if (eventListener != null) {
         Log.d(TAG, "setMediaAttributes: registered listener for audio slide " + audioViewStub.get().getAudioSlideUri());
         eventListener.onRegisterVoiceNoteCallbacks(audioViewStub.get().getPlaybackStateObserver());
