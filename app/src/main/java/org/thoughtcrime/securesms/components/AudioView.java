@@ -71,6 +71,8 @@ public final class AudioView extends FrameLayout {
 
   @Nullable private final TextView duration;
 
+  @Nullable private final TextView transcription;
+
   @ColorInt private final int waveFormPlayedBarsColor;
   @ColorInt private final int waveFormUnplayedBarsColor;
   @ColorInt private final int waveFormThumbTint;
@@ -128,6 +130,7 @@ public final class AudioView extends FrameLayout {
       this.circleProgress  = findViewById(R.id.circle_progress);
       this.seekBar         = findViewById(R.id.seek);
       this.duration        = findViewById(R.id.duration);
+      this.transcription   = findViewById(R.id.transcription);
 
       lottieDirection = REVERSE;
       this.playPauseButton.setOnClickListener(new PlayPauseClickedListener());
@@ -262,6 +265,17 @@ public final class AudioView extends FrameLayout {
 
   public void setDownloadClickListener(@Nullable SlideClickListener listener) {
     this.downloadListener = listener;
+  }
+
+  public void setTranscription(@Nullable String text) {
+      if (transcription != null) {
+          if (text != null && !text.isEmpty()) {
+              transcription.setText(text);
+              transcription.setVisibility(VISIBLE);
+          } else {
+              transcription.setVisibility(GONE);
+          }
+      }
   }
 
   public @Nullable Uri getAudioSlideUri() {
