@@ -106,6 +106,7 @@ import org.signal.core.util.Result
 import org.signal.core.util.ThreadUtil
 import org.signal.core.util.concurrent.LifecycleDisposable
 import org.signal.core.util.concurrent.ListenableFuture
+import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.concurrent.addTo
 import org.signal.core.util.dp
 import org.signal.core.util.logging.Log
@@ -231,6 +232,7 @@ import org.thoughtcrime.securesms.conversation.v2.items.InteractiveConversationE
 import org.thoughtcrime.securesms.conversation.v2.keyboard.AttachmentKeyboardFragment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.DraftTable
+import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord
 import org.thoughtcrime.securesms.database.model.Mention
@@ -2736,13 +2738,12 @@ class ConversationFragment :
           Log.d(TAG, "TRANSCRIBE HERE")
 //          transcribeAudio(audioSlide.uri)
 
-          val result = "The transcribed text results for messages"
+          val result = "The transcribed text results for messages, YAY!"
 
 
-          viewModel.updateTranscription(messageRecord.id, result)
-
-          val key = ConversationElementKey.forMessage(messageRecord.id)
-          viewModel.pagingController.onDataItemChanged(key)
+          SignalExecutors.BOUNDED.execute {
+            SignalDatabase.messages.updateTranscription(messageRecord.id, result)
+          }
         } else {
           Log.d(TAG, "not a voice note")
         }
