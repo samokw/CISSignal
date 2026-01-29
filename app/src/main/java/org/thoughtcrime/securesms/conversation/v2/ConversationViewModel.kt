@@ -209,6 +209,10 @@ class ConversationViewModel(
 
   private val internalPinnedMessages = MutableStateFlow<List<ConversationMessage>>(emptyList())
   val pinnedMessages: StateFlow<List<ConversationMessage>> = internalPinnedMessages
+  
+  private val internalTranscriptions = MutableStateFlow<Map<Long, String>>(emptyMap())
+  val transcriptions: StateFlow<Map<Long, String>> = internalTranscriptions
+
 
   init {
     disposables += recipient
@@ -558,6 +562,12 @@ class ConversationViewModel(
       repository
         .endPoll(pollId)
         .observeOn(AndroidSchedulers.mainThread())
+    }
+  }
+
+  fun updateTranscription(messageId: Long, text: String) {
+    internalTranscriptions.update { current ->
+      current + (messageId to text)
     }
   }
 

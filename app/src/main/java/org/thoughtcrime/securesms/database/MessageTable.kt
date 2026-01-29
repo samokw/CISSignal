@@ -223,6 +223,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
     const val PINNED_UNTIL = "pinned_until"
     const val PINNING_MESSAGE_ID = "pinning_message_id"
     const val PINNED_AT = "pinned_at"
+    const val TRANSCRIPTION = "transcription"
 
     const val QUOTE_NOT_PRESENT_ID = 0L
     const val QUOTE_TARGET_MISSING_ID = -1L
@@ -231,6 +232,8 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
     const val PARENT_STORY_MISSING_ID = -1L
 
     const val PIN_FOREVER = Long.MAX_VALUE
+
+
 
     const val CREATE_TABLE = """
       CREATE TABLE $TABLE_NAME (
@@ -292,7 +295,8 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
         $VOTES_LAST_SEEN INTEGER DEFAULT 0,
         $PINNED_UNTIL INTEGER DEFAULT 0,
         $PINNING_MESSAGE_ID INTEGER DEFAULT 0,
-        $PINNED_AT INTEGER DEFAULT 0
+        $PINNED_AT INTEGER DEFAULT 0,
+        $TRANSCRIPTION TEXT DEFAULT NULL
       )
     """
 
@@ -381,7 +385,8 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       MESSAGE_EXTRAS,
       VOTES_UNREAD,
       VOTES_LAST_SEEN,
-      PINNED_UNTIL
+      PINNED_UNTIL,
+      TRANSCRIPTION
     )
 
     private val MMS_PROJECTION: Array<String> = MMS_PROJECTION_BASE + "NULL AS ${AttachmentTable.ATTACHMENT_JSON_ALIAS}"
@@ -3586,6 +3591,17 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
     return messageId to insertedAttachments
   }
 
+  fun updateTranscription(messageId: Long, transcription: String?) {
+    val threadId = getThreadIdForMessage(messageId)
+
+    writableDatabase.update(TABLE_NAME)
+      .values(TRANSCRIPTION to transcription)
+      .where("$ID = ?", messageId)
+      .run()
+
+    AppDependencies.databaseObserver.notifyConversationListeners(threadId)
+  }
+
   /**
    * Deletes the call updates specified in the messageIds set.
    */
@@ -6320,6 +6336,8 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
         null
       }
 
+      val transcription = cursor.requireString(TRANSCRIPTION)
+
       return MmsMessageRecord(
         id,
         fromRecipient,
@@ -6364,7 +6382,8 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
         editCount,
         isRead,
         pinnedUntil,
-        messageExtras
+        messageExtras,
+        transcription
       )
     }
 
