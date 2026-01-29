@@ -359,13 +359,7 @@ object SignalDatabaseMigrations {
         SignalDatabase.messageSearch.fullyResetTables(db)
         throw ftsException
       }
-      if (oldVersion < newVersion) {
-        try {
-          db.execSQL("ALTER TABLE message ADD COLUMN transcription TEXT DEFAULT NULL")
-        } catch (e: Exception) {
-          Log.w(TAG, "Column might already exist", e)
-        }
-      }
+
 
       Log.i(TAG, "Successfully completed migration for version $version in ${System.currentTimeMillis() - startTime} ms")
     }
