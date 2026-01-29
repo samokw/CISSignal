@@ -2736,7 +2736,7 @@ class ConversationFragment :
           Log.d(TAG, "Ready to transcribe from URI: ${audioSlide.uri}")
           // TODO: Start transcription here
           Log.d(TAG, "TRANSCRIBE HERE")
-//          transcribeAudio(audioSlide.uri)
+
 
           val result = "The transcribed text results for messages, YAY!"
 
