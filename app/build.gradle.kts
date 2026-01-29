@@ -518,6 +518,10 @@ dependencies {
   implementation(project(":core:ui"))
   implementation(project(":core:models"))
 
+  // TensorFlow Lite for Whisper speech recognition
+  implementation("org.tensorflow:tensorflow-lite:2.14.0")
+  implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.appcompat) {
     version {
