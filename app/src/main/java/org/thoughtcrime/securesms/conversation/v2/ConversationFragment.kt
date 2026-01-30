@@ -11,6 +11,7 @@ import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ContentUris
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
@@ -121,6 +122,7 @@ import org.thoughtcrime.securesms.LoggingFragment
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.MuteDialog
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.attachments.AttachmentId
 import org.thoughtcrime.securesms.attachments.AttachmentSaver
 import org.thoughtcrime.securesms.audio.AudioRecorder
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.BackupUpgradeAvailabilityChecker
@@ -292,6 +294,7 @@ import org.thoughtcrime.securesms.mms.DocumentSlide
 import org.thoughtcrime.securesms.mms.GifSlide
 import org.thoughtcrime.securesms.mms.ImageSlide
 import org.thoughtcrime.securesms.mms.MediaConstraints
+import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.mms.QuoteModel
 import org.thoughtcrime.securesms.mms.Slide
 import org.thoughtcrime.securesms.mms.SlideDeck
@@ -384,6 +387,10 @@ import java.util.Optional
 import java.util.concurrent.ExecutionException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
+
+import org.thoughtcrime.securesms.whisper.WhisperManager
+import java.io.File
+
 
 /**
  * A single unified fragment for Conversations.
@@ -2737,6 +2744,54 @@ class ConversationFragment :
           // TODO: Start transcription here
           Log.d(TAG, "TRANSCRIBE HERE")
 
+//          WhisperManager().voiceToTemp(requireContext(), audioSlide.uri)
+
+          val audioUri = audioSlide.uri
+          val context = requireContext()
+
+          if (audioUri != null){
+            val id = ContentUris.parseId(audioUri)
+
+
+
+            val inputStream = PartAuthority.getAttachmentStream(context, audioUri)
+
+            if (inputStream == null) {
+              Log.e(TAG, "couldn't get attachment stream")
+            }
+
+            val tempFile = File.createTempFile("voice_note_", ".aac", context.cacheDir)
+
+            inputStream.use { input ->
+              tempFile.outputStream().use { outputStream ->
+                input.copyTo(outputStream)
+              }
+            }
+
+            Log.d(TAG, "Temp voice file ready: ${tempFile.absolutePath}")
+
+
+
+          }
+
+
+
+//          if (audioUri != null) {
+//            try {
+//              //read audio
+//              val bytes = context.contentResolver.openInputStream(audioUri)?.use { inputStream ->
+//                inputStream.readBytes()
+//              }
+//                if (bytes != null) {
+//                  Log.d(TAG, "Audio bytes read, size: ${bytes.size}")
+//                }else{
+//                  Log.d(TAG, "Failed to read bytes")
+//                }
+//
+//            } catch (e: Exception) {
+//              Log.d(TAG, "Error reading audio: ${e.message}")
+//            }
+//          }
 
           val result = "The transcribed text results for messages, YAY!"
 
