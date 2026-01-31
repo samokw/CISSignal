@@ -10,7 +10,6 @@ import android.content.res.AssetManager
 import android.net.Uri
 import org.json.JSONObject
 import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.whisper.AudioToWavConverter
 import org.vosk.Model
 import org.vosk.Recognizer
 import java.io.File
