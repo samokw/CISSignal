@@ -522,6 +522,9 @@ dependencies {
   implementation("org.tensorflow:tensorflow-lite:2.14.0")
   implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
 
+  // vosk
+  implementation("com.alphacephei:vosk-android:0.3.47")
+
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.appcompat) {
     version {
