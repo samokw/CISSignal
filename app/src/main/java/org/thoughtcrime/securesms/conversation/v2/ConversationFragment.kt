@@ -223,7 +223,6 @@ import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryResults
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryViewModelV2
 import org.thoughtcrime.securesms.conversation.v2.computed.ConversationMessageComputeWorkers
 import org.thoughtcrime.securesms.conversation.v2.data.AvatarDownloadStateCache
-import org.thoughtcrime.securesms.conversation.v2.data.ConversationElementKey
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElement
 import org.thoughtcrime.securesms.conversation.v2.groups.ConversationGroupCallViewModel
 import org.thoughtcrime.securesms.conversation.v2.groups.ConversationGroupViewModel
@@ -374,7 +373,7 @@ import org.thoughtcrime.securesms.verify.VerifyAutomaticallyEducationSheet
 import org.thoughtcrime.securesms.verify.VerifyIdentityActivity
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperDimLevelUtil
-import org.thoughtcrime.securesms.whisper.VoskTranscribe
+import org.thoughtcrime.securesms.vosk.VoskTranscribe
 import org.thoughtcrime.securesms.window.getWindowSizeClass
 import org.thoughtcrime.securesms.window.isSplitPane
 import java.time.Instant
@@ -2754,8 +2753,8 @@ class ConversationFragment :
                   if (transcription.isNotEmpty()) {
                     Toast.makeText(
                       requireContext(),
-                      "Transcription: $transcription",
-                      Toast.LENGTH_LONG
+                      "Transcription successful",
+                      Toast.LENGTH_SHORT
                     ).show()
                     Log.d(TAG, "Transcription success: $transcription")
                   } else {

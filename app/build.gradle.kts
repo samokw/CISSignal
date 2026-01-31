@@ -525,6 +525,9 @@ dependencies {
   // vosk
   implementation("com.alphacephei:vosk-android:0.3.47")
 
+  // FFmpeg for audio conversion (decodes audio to WAV for Vosk)
+  implementation("io.github.jamaismagic.ffmpeg:ffmpeg-kit-lts-16kb:6.1.4")
+
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.appcompat) {
     version {

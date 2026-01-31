@@ -3,18 +3,18 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-package org.thoughtcrime.securesms.whisper
+package org.thoughtcrime.securesms.vosk
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.net.Uri
-import androidx.annotation.WorkerThread
 import org.json.JSONObject
 import org.signal.core.util.logging.Log
+import org.thoughtcrime.securesms.whisper.AudioToWavConverter
 import org.vosk.Model
 import org.vosk.Recognizer
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
 
 class VoskTranscribe(private val context: Context) {
 
@@ -64,32 +64,39 @@ class VoskTranscribe(private val context: Context) {
 
     Log.d(TAG, "starting transcription for URI: $uri")
 
-    // Convert audio to wav
+    // Decrypt Signal's encrypted audio to a temp file
     val converter = AudioToWavConverter(context)
-    val wavAudio = converter.convert(uri)
+    val audioFile = converter.getDecryptedAudioFile(uri)
 
-    Log.d(TAG, "Audio converted to ${wavAudio.size} samples")
+    Log.d(TAG, "Audio decrypted to: ${audioFile.absolutePath}")
 
-    return transcribeAudio(wavAudio)
+    try {
+      return transcribeAudioFile(audioFile)
+    } finally {
+      // Clean up temp file
+      audioFile.delete()
+    }
   }
 
-
-  fun transcribeAudio(audioSamples: FloatArray): String {
+  /**
+   * Transcribe audio from a file using Vosk.
+   * Reads the file and feeds audio data to the recognizer.
+   */
+  fun transcribeAudioFile(audioFile: File): String {
     if (recognizer == null) {
       throw IllegalStateException("Model not loaded")
     }
 
-    // we need to convert this audio into short because vosk doesn't take in floats, just
-    //16 bit ints
-    val shortSamples = ShortArray(audioSamples.size) { i ->
-      (audioSamples[i] * Short.MAX_VALUE).toInt().coerceIn(
-        Short.MIN_VALUE.toInt(),
-        Short.MAX_VALUE.toInt()
-      ).toShort()
+    // Read audio file as raw bytes and feed to recognizer
+    val inputStream = audioFile.inputStream()
+    val buffer = ByteArray(4096)
+    
+    inputStream.use { stream ->
+      var bytesRead: Int
+      while (stream.read(buffer).also { bytesRead = it } != -1) {
+        recognizer?.acceptWaveForm(buffer, bytesRead)
+      }
     }
-
-    // Feed audio to recognizer
-    recognizer?.acceptWaveForm(shortSamples, shortSamples.size)
 
     // Get final result
     val resultJson = recognizer?.finalResult ?: "{}"
@@ -129,7 +136,7 @@ class VoskTranscribe(private val context: Context) {
   }
 
   private fun copyAssetFolder(
-    assetManager: android.content.res.AssetManager,
+    assetManager: AssetManager,
     assetPath: String,
     targetDir: File
   ) {
@@ -149,7 +156,7 @@ class VoskTranscribe(private val context: Context) {
   }
 
   private fun copyAssetFile(
-    assetManager: android.content.res.AssetManager,
+    assetManager: AssetManager,
     assetPath: String,
     targetDir: File
   ) {
