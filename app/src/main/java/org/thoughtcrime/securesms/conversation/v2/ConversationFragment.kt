@@ -2737,10 +2737,11 @@ class ConversationFragment :
             // Run transcription on background thread
             SignalExecutors.BOUNDED.execute {
               try {
-                //create instance of transcriber class
-                val transcriber = VoskTranscribe(requireContext())
+                // Initialize and get singleton instance
+                VoskTranscribe.init(requireContext())
+                val transcriber = VoskTranscribe.instance
 
-                // if model not loaded, load
+                // Load model if not already loaded
                 if (!transcriber.isModelLoaded) {
                   transcriber.loadModel()
                 }
@@ -2773,8 +2774,7 @@ class ConversationFragment :
                   Log.d(TAG, "Transcription saved to database")
                 }
 
-                // Clean up
-                transcriber.release()
+                // Note: Don't call release() - singleton is reused
 
               } catch (e: Exception) {
                 Log.e(TAG, "Transcription failed", e)

@@ -15,12 +15,21 @@ import org.vosk.Recognizer
 import java.io.File
 import java.io.FileOutputStream
 
-class VoskTranscribe(private val context: Context) {
+class VoskTranscribe private constructor(private val context: Context) {
 
   companion object {
     private val TAG = Log.tag(VoskTranscribe::class.java)
     private const val MODEL_NAME = "vosk"
     private const val SAMPLE_RATE = 16000f
+    
+    private lateinit var appContext: Context
+    
+    // Lazy singleton - created once on first access
+    val instance: VoskTranscribe by lazy { VoskTranscribe(appContext) }
+    
+    fun init(context: Context) {
+      appContext = context.applicationContext
+    }
   }
 
   private var model: Model? = null
