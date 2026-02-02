@@ -223,7 +223,6 @@ import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryResults
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryViewModelV2
 import org.thoughtcrime.securesms.conversation.v2.computed.ConversationMessageComputeWorkers
 import org.thoughtcrime.securesms.conversation.v2.data.AvatarDownloadStateCache
-import org.thoughtcrime.securesms.conversation.v2.data.ConversationElementKey
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElement
 import org.thoughtcrime.securesms.conversation.v2.groups.ConversationGroupCallViewModel
 import org.thoughtcrime.securesms.conversation.v2.groups.ConversationGroupViewModel
@@ -374,6 +373,7 @@ import org.thoughtcrime.securesms.verify.VerifyAutomaticallyEducationSheet
 import org.thoughtcrime.securesms.verify.VerifyIdentityActivity
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperDimLevelUtil
+import org.thoughtcrime.securesms.vosk.VoskTranscribe
 import org.thoughtcrime.securesms.window.getWindowSizeClass
 import org.thoughtcrime.securesms.window.isSplitPane
 import java.time.Instant
@@ -2711,38 +2711,85 @@ class ConversationFragment :
     Log.d(TAG, "message id: ${messageRecord.id}")
     Log.d(TAG, "is mms??: ${messageRecord.isMms}")
 
-    //if multimedia message, get and examine slide deck
     if (messageRecord.isMms) {
       val mmsRecord = messageRecord as MmsMessageRecord
       val slideDeck = mmsRecord.slideDeck
 
       Log.d(TAG, "number of slides: ${slideDeck.slides.size}")
 
-      // Check for audio slide
       val audioSlide = slideDeck.audioSlide
 
       if (audioSlide != null) {
         Log.d(TAG, "AUDIO FOUND")
         Log.d(TAG, "Content Type: ${audioSlide.contentType}")
 
-
-
-        // Check if it's a voice note
         val isVoiceNote = audioSlide.asAttachment().voiceNote
         Log.d(TAG, "Is Voice Note??: $isVoiceNote")
 
         if (isVoiceNote) {
           Log.d(TAG, "***VOICE MESSAGE CONFIRMED")
-          Log.d(TAG, "Ready to transcribe from URI: ${audioSlide.uri}")
-          // TODO: Start transcription here
-          Log.d(TAG, "TRANSCRIBE HERE")
-//          transcribeAudio(audioSlide.uri)
 
-          val result = "The transcribed text results for messages, YAY!"
+          val audioUri = audioSlide.uri
 
+          if (audioUri != null) {
+            Log.d(TAG, "Starting transcription for URI: $audioUri")
 
-          SignalExecutors.BOUNDED.execute {
-            SignalDatabase.messages.updateTranscription(messageRecord.id, result)
+            // Run transcription on background thread
+            SignalExecutors.BOUNDED.execute {
+              try {
+                // Initialize and get singleton instance
+                VoskTranscribe.init(requireContext())
+                val transcriber = VoskTranscribe.instance
+
+                // Load model if not already loaded
+                if (!transcriber.isModelLoaded) {
+                  transcriber.loadModel()
+                }
+
+                // Transcribe audio from uri
+                val transcription = transcriber.transcribe(audioUri)
+
+                // Show result on UI thread
+                ThreadUtil.runOnMain {
+                  if (transcription.isNotEmpty()) {
+                    Toast.makeText(
+                      requireContext(),
+                      "Transcription successful",
+                      Toast.LENGTH_SHORT
+                    ).show()
+                    Log.d(TAG, "Transcription success: $transcription")
+                  } else {
+                    Toast.makeText(
+                      requireContext(),
+                      "No speech detected",
+                      Toast.LENGTH_SHORT
+                    ).show()
+                    Log.d(TAG, "Empty transcription")
+                  }
+                }
+
+                // Save transcription to database
+                if (transcription.isNotEmpty()) {
+                  SignalDatabase.messages.updateTranscription(messageRecord.id, transcription)
+                  Log.d(TAG, "Transcription saved to database")
+                }
+
+                // Note: Don't call release() - singleton is reused
+
+              } catch (e: Exception) {
+                Log.e(TAG, "Transcription failed", e)
+                ThreadUtil.runOnMain {
+                  Toast.makeText(
+                    requireContext(),
+                    "Transcription failed: ${e.message}",
+                    Toast.LENGTH_SHORT
+                  ).show()
+                }
+              }
+            }
+
+          } else {
+            Log.e(TAG, "Audio URI is null")
           }
         } else {
           Log.d(TAG, "not a voice note")
@@ -2756,12 +2803,7 @@ class ConversationFragment :
         Log.d(TAG, "Slide $index: ${slide.javaClass.simpleName} - hasAudio: ${slide.hasAudio()}")
       }
     }
-
-
-
   }
-
-
 
   private fun handleEditMessage(conversationMessage: ConversationMessage) {
     val isNoteToSelf = viewModel.recipientSnapshot?.isSelf ?: false
