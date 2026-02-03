@@ -44,7 +44,6 @@ assembleDebug:
     KUBERNETES_MEMORY_LIMIT: "6Gi"
   script:
     - ./gradlew compileDebugJavaWithJavac compileDebugKotlin --no-daemon --no-parallel --max-workers=1 -x lint -x assembleDebug -x test -x clean
-
 debugTests:
   only:
     - merge_requests
@@ -57,7 +56,6 @@ debugTests:
     KUBERNETES_MEMORY_LIMIT: "6Gi"
   script:
     - ./gradlew testDebug --no-daemon --no-parallel --max-workers=1 -Pci --console=plain
-
 transcriptionTests:
   only:
     - merge_requests
@@ -67,7 +65,7 @@ transcriptionTests:
   timeout: 2h 
   allow_failure: true
   variables:
-    KUBERNETES_MEMORY_REQUEST: "8Gi"
-    KUBERNETES_MEMORY_LIMIT: "8Gi"
+    KUBERNETES_MEMORY_REQUEST: "6Gi"
+    KUBERNETES_MEMORY_LIMIT: "6Gi"
   script:
     - ./gradlew testPlayProdDebugUnitTest --tests "org.thoughtcrime.securesms.vosk.VoskTranscribeTest" --dependency-verification=off --no-daemon --no-parallel --max-workers=1
