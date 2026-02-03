@@ -57,7 +57,7 @@ debugTests:
   script:
     - ./gradlew testDebug --no-daemon --no-parallel --max-workers=1 -Pci --console=plain
 
-  transcriptionTests:
+transcriptionTests:
   only:
     - merge_requests
   interruptible: true
