@@ -60,6 +60,7 @@ debugTests:
 transcriptionTests:
   only:
     - merge_requests
+    - tests/audio-processing
   interruptible: true
   stage: test
   timeout: 2h 
