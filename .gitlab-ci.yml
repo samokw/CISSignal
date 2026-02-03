@@ -59,7 +59,7 @@ debugTests:
 transcriptionTests:
   only:
     - merge_requests
-    - tests/audio-processing
+    - tests/fixing-ci
   interruptible: true
   stage: test
   timeout: 2h 
