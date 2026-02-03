@@ -176,4 +176,9 @@ class VoskTranscribe private constructor(private val context: Context) {
       }
     }
   }
+
+  fun isTranscribable(mimeType: String?): Boolean {
+    // Only allow audio files
+    return mimeType != null && mimeType.startsWith("audio/")
+  }
 }
