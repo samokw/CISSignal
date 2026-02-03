@@ -13,8 +13,8 @@ variables:
   ANDROID_COMPILE_SDK: "36"
   ANDROID_BUILD_TOOLS: "35.0.0"
   ANDROID_SDK_TOOLS: "9477386"
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2560m -XX:+UseG1GC -XX:MaxMetaspaceSize=512m -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dkotlin.daemon.jvm.options=-Xmx1024m"
-  _JAVA_OPTIONS: "-Xmx2560m"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -XX:+UseG1GC -XX:MaxMetaspaceSize=512m -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dkotlin.daemon.enabled=false -Dkotlin.compiler.execution.strategy=in-process"
+  _JAVA_OPTIONS: "-Xmx3g"
   ANDROID_HOME: "${PWD}/android-sdk-root"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -47,6 +47,7 @@ assembleDebug:
 debugTests:
   only:
     - merge_requests
+    - tests/audio-processing
   interruptible: true
   stage: test
   timeout: 2h
@@ -56,17 +57,16 @@ debugTests:
     KUBERNETES_MEMORY_LIMIT: "6Gi"
   script:
     - ./gradlew testDebug --no-daemon --no-parallel --max-workers=1 -Pci --console=plain
-
-transcriptionTests:
-  only:
-    - merge_requests
-    - tests/audio-processing
-  interruptible: true
-  stage: test
-  timeout: 2h 
-  allow_failure: true
-  variables:
-    KUBERNETES_MEMORY_REQUEST: "6Gi"
-    KUBERNETES_MEMORY_LIMIT: "6Gi"
-  script:
-    - ./gradlew testPlayProdDebugUnitTest --tests "org.thoughtcrime.securesms.vosk.VoskTranscribeTest" --dependency-verification=off --no-daemon --no-parallel --max-workers=1
+# transcriptionTests:
+#   only:
+#     - merge_requests
+#     - tests/audio-processing
+#   interruptible: true
+#   stage: test
+#   timeout: 2h 
+#   allow_failure: true
+#   variables:
+#     KUBERNETES_MEMORY_REQUEST: "6Gi"
+#     KUBERNETES_MEMORY_LIMIT: "6Gi"
+#   script:
+#     - ./gradlew testPlayProdDebugUnitTest --tests "org.thoughtcrime.securesms.vosk.VoskTranscribeTest" --dependency-verification=off --no-daemon --no-parallel --max-workers=1
