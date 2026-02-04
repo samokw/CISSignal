@@ -106,6 +106,7 @@ import org.signal.core.util.Result
 import org.signal.core.util.ThreadUtil
 import org.signal.core.util.concurrent.LifecycleDisposable
 import org.signal.core.util.concurrent.ListenableFuture
+import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.concurrent.addTo
 import org.signal.core.util.dp
 import org.signal.core.util.logging.Log
@@ -230,6 +231,7 @@ import org.thoughtcrime.securesms.conversation.v2.items.InteractiveConversationE
 import org.thoughtcrime.securesms.conversation.v2.keyboard.AttachmentKeyboardFragment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.DraftTable
+import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord
 import org.thoughtcrime.securesms.database.model.Mention
@@ -371,6 +373,7 @@ import org.thoughtcrime.securesms.verify.VerifyAutomaticallyEducationSheet
 import org.thoughtcrime.securesms.verify.VerifyIdentityActivity
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperDimLevelUtil
+import org.thoughtcrime.securesms.vosk.VoskTranscribe
 import org.thoughtcrime.securesms.window.getWindowSizeClass
 import org.thoughtcrime.securesms.window.isSplitPane
 import java.time.Instant
@@ -2702,6 +2705,106 @@ class ConversationFragment :
     inputPanel.clickOnComposeInput()
   }
 
+  private fun handleTranscribeMessage(conversationMessage: ConversationMessage) {
+    val messageRecord = conversationMessage.messageRecord
+
+    Log.d(TAG, "message id: ${messageRecord.id}")
+    Log.d(TAG, "is mms??: ${messageRecord.isMms}")
+
+    if (messageRecord.isMms) {
+      val mmsRecord = messageRecord as MmsMessageRecord
+      val slideDeck = mmsRecord.slideDeck
+
+      Log.d(TAG, "number of slides: ${slideDeck.slides.size}")
+
+      val audioSlide = slideDeck.audioSlide
+
+      if (audioSlide != null) {
+        Log.d(TAG, "AUDIO FOUND")
+        Log.d(TAG, "Content Type: ${audioSlide.contentType}")
+
+        val isVoiceNote = audioSlide.asAttachment().voiceNote
+        Log.d(TAG, "Is Voice Note??: $isVoiceNote")
+
+        if (isVoiceNote) {
+          Log.d(TAG, "***VOICE MESSAGE CONFIRMED")
+
+          val audioUri = audioSlide.uri
+
+          if (audioUri != null) {
+            Log.d(TAG, "Starting transcription for URI: $audioUri")
+
+            // Run transcription on background thread
+            SignalExecutors.BOUNDED.execute {
+              try {
+                // Initialize and get singleton instance
+                VoskTranscribe.init(requireContext())
+                val transcriber = VoskTranscribe.instance
+
+                // Load model if not already loaded
+                if (!transcriber.isModelLoaded) {
+                  transcriber.loadModel()
+                }
+
+                // Transcribe audio from uri
+                val transcription = transcriber.transcribe(audioUri)
+
+                // Show result on UI thread
+                ThreadUtil.runOnMain {
+                  if (transcription.isNotEmpty()) {
+                    Toast.makeText(
+                      requireContext(),
+                      "Transcription successful",
+                      Toast.LENGTH_SHORT
+                    ).show()
+                    Log.d(TAG, "Transcription success: $transcription")
+                  } else {
+                    Toast.makeText(
+                      requireContext(),
+                      "No speech detected",
+                      Toast.LENGTH_SHORT
+                    ).show()
+                    Log.d(TAG, "Empty transcription")
+                  }
+                }
+
+                // Save transcription to database
+                if (transcription.isNotEmpty()) {
+                  SignalDatabase.messages.updateTranscription(messageRecord.id, transcription)
+                  Log.d(TAG, "Transcription saved to database")
+                }
+
+                // Note: Don't call release() - singleton is reused
+
+              } catch (e: Exception) {
+                Log.e(TAG, "Transcription failed", e)
+                ThreadUtil.runOnMain {
+                  Toast.makeText(
+                    requireContext(),
+                    "Transcription failed: ${e.message}",
+                    Toast.LENGTH_SHORT
+                  ).show()
+                }
+              }
+            }
+
+          } else {
+            Log.e(TAG, "Audio URI is null")
+          }
+        } else {
+          Log.d(TAG, "not a voice note")
+        }
+      } else {
+        Log.d(TAG, "no audio slide")
+      }
+
+      // Log all slides to see what's in the message
+      slideDeck.slides.forEachIndexed { index, slide ->
+        Log.d(TAG, "Slide $index: ${slide.javaClass.simpleName} - hasAudio: ${slide.hasAudio()}")
+      }
+    }
+  }
+
   private fun handleEditMessage(conversationMessage: ConversationMessage) {
     val isNoteToSelf = viewModel.recipientSnapshot?.isSelf ?: false
     if (!isNoteToSelf && !MessageConstraintsUtil.isWithinMaxEdits(conversationMessage.messageRecord)) {
@@ -4073,6 +4176,7 @@ class ConversationFragment :
     override fun onActionSelected(action: ConversationReactionOverlay.Action) {
       when (action) {
         ConversationReactionOverlay.Action.REPLY -> handleReplyToMessage(conversationMessage)
+        ConversationReactionOverlay.Action.TRANSCRIBE -> handleTranscribeMessage(conversationMessage)
         ConversationReactionOverlay.Action.EDIT -> handleEditMessage(conversationMessage)
         ConversationReactionOverlay.Action.FORWARD -> handleForwardMessageParts(conversationMessage.multiselectCollection.toSet())
         ConversationReactionOverlay.Action.RESEND -> handleResend(conversationMessage)
@@ -4085,6 +4189,9 @@ class ConversationFragment :
         ConversationReactionOverlay.Action.END_POLL -> handleEndPoll(conversationMessage.messageRecord.getPoll()?.id)
         ConversationReactionOverlay.Action.PIN_MESSAGE -> handlePinMessage(conversationMessage)
         ConversationReactionOverlay.Action.UNPIN_MESSAGE -> handleUnpinMessage(conversationMessage.messageRecord.id)
+        else -> {
+
+        }
       }
     }
   }
