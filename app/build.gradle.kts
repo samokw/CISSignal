@@ -658,6 +658,8 @@ dependencies {
   testImplementation(testLibs.espresso.core)
   testImplementation(testLibs.kotlinx.coroutines.test)
   testImplementation(libs.androidx.compose.ui.test.junit4)
+  testImplementation("org.mockito:mockito-core:5.2.0")
+  testImplementation("org.mockito:mockito-inline:5.2.0")
 
   "perfImplementation"(libs.androidx.compose.ui.test.manifest)
 

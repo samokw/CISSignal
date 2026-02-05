@@ -159,7 +159,8 @@ object FakeMessageRecords {
     parentStoryId: ParentStoryId? = null,
     giftBadge: GiftBadge? = null,
     payment: Payment? = null,
-    call: CallTable.Call? = null
+    call: CallTable.Call? = null,
+    transribe: String? = null
   ): MmsMessageRecord {
     return MmsMessageRecord(
       id,
@@ -205,6 +206,7 @@ object FakeMessageRecords {
       0,
       false,
       0,
+      null,
       null
     )
   }
