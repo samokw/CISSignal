@@ -7640,6 +7640,16 @@
     <!-- Accessibility label describing the flash Mode toggle button on the camera screen -->
     <string name="CameraControls_toggle_flash_mode_accessibility_label">Toggle Flash Mode</string>
 
+    <!-- Camera timer selection options -->
+    <!-- Displays when the user selects no timer delay -->
+    <string name="CameraControls_timer_off">Off</string>
+    <!-- Displays when the user selects a 3 second timer delay -->
+    <string name="CameraControls_timer_3s">3s</string>
+    <!-- Displays when the user selects a 5 second timer delay -->
+    <string name="CameraControls_timer_5s">5s</string>
+    <!-- Displays when the user selects a 10 second timer delay -->
+    <string name="CameraControls_timer_10s">10s</string>
+
     <!-- CallPreference -->
     <!-- Generic group call in call info -->
     <string name="CallPreference__group_call">Group call</string>
