@@ -108,6 +108,8 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   private TextView                         missingPermissionsText;
   private MaterialButton                   allowAccessButton;
   private int timerDurationSeconds = 0;
+  private static final long MILLIS_PER_SECOND = 1000L;
+  private static final long COUNTDOWN_INTERVAL_MILLIS = 1000L;
 
     private final Executor    qrAnalysisExecutor = Executors.newSingleThreadExecutor();
   private final QrProcessor qrProcessor        = new QrProcessor();
@@ -127,9 +129,9 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   private void startCountdownThenCapture(int seconds, TextView countdown, View captureButton, View flipButton, View flashButton) {
       countdown.setVisibility(View.VISIBLE);
 
-      CountDownTimer activeCountdown = new CountDownTimer(seconds * 1000L, 1000) {
+      CountDownTimer activeCountdown = new CountDownTimer(seconds * MILLIS_PER_SECOND, COUNTDOWN_INTERVAL_MILLIS) {
           public void onTick(long millisUntilFinished) {
-              countdown.setText(String.valueOf((int) Math.ceil(millisUntilFinished / 1000.0)));
+              countdown.setText(String.valueOf((int) Math.ceil(millisUntilFinished / (double) MILLIS_PER_SECOND)));
           }
 
           public void onFinish() {
