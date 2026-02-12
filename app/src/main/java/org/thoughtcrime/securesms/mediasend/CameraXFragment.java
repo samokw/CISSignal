@@ -423,13 +423,14 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
 
     final ListenableFuture<Void> cameraInitFuture = lifecycleCameraController.getInitializationFuture();
       // Timer setup
-      View         timerButton    = requireView().findViewById(R.id.camera_timer_button);
-      LinearLayout timerOptions   = requireView().findViewById(R.id.camera_timer_options);
-      TextView     timerOff       = requireView().findViewById(R.id.camera_timer_off);
-      TextView     timer3s        = requireView().findViewById(R.id.camera_timer_3s);
-      TextView     timer5s        = requireView().findViewById(R.id.camera_timer_5s);
-      TextView     timer10s       = requireView().findViewById(R.id.camera_timer_10s);
-      TextView     countdown  = requireView().findViewById(R.id.camera_timer_countdown);
+      View         view           = requireView();
+      View         timerButton    = view.findViewById(R.id.camera_timer_button);
+      LinearLayout timerOptions   = view.findViewById(R.id.camera_timer_options);
+      TextView     timerOff       = view.findViewById(R.id.camera_timer_off);
+      TextView     timer3s        = view.findViewById(R.id.camera_timer_3s);
+      TextView     timer5s        = view.findViewById(R.id.camera_timer_5s);
+      TextView     timer10s       = view.findViewById(R.id.camera_timer_10s);
+      TextView     countdown      = view.findViewById(R.id.camera_timer_countdown);
 
       timerButton.setOnClickListener(v -> {
           timerOptions.setVisibility(
