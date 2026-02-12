@@ -50,7 +50,7 @@ lintDebug:
   interruptible: true
   stage: lint
   timeout: 2h
-  allow_failure: true
+  allow_failure: false
   tags:
     - self-hosted
   script:
