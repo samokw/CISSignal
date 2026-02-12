@@ -1,0 +1,70 @@
+/*
+ * Copyright 2025 Signal Messenger, LLC
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+package org.thoughtcrime.securesms.database
+
+import android.content.Context
+import org.signal.core.util.insertInto
+import org.signal.core.util.readToList
+import org.signal.core.util.requireLong
+import org.signal.core.util.requireString
+import org.signal.core.util.select
+import org.thoughtcrime.securesms.eventschedule.Event
+
+class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
+
+  companion object {
+    const val TABLE_NAME = "event_schedule"
+
+    const val ID = "_id"
+    const val TITLE = "title"
+    const val DESCRIPTION = "description"
+    const val EVENT_DATE = "event_date"
+    const val EVENT_TIME = "event_time"
+    const val LOCATION = "location"
+
+    const val CREATE_TABLE = """
+      CREATE TABLE $TABLE_NAME (
+        $ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        $TITLE TEXT NOT NULL,
+        $DESCRIPTION TEXT DEFAULT NULL,
+        $EVENT_DATE INTEGER NOT NULL,
+        $EVENT_TIME INTEGER NOT NULL,
+        $LOCATION TEXT DEFAULT NULL
+      )
+    """
+  }
+
+  fun getAllEvents(): List<Event> {
+    return readableDatabase
+      .select(ID, TITLE, DESCRIPTION, EVENT_DATE, EVENT_TIME, LOCATION)
+      .from(TABLE_NAME)
+      .orderBy("$EVENT_DATE ASC, $EVENT_TIME ASC")
+      .run()
+      .readToList { cursor ->
+        Event(
+          id = cursor.requireLong(ID),
+          title = cursor.requireString(TITLE) ?: "",
+          date = cursor.requireLong(EVENT_DATE),
+          time = cursor.requireLong(EVENT_TIME),
+          location = cursor.requireString(LOCATION) ?: "",
+          description = cursor.requireString(DESCRIPTION) ?: ""
+        )
+      }
+  }
+
+  fun insertEvent(event: Event): Long {
+    return writableDatabase
+      .insertInto(TABLE_NAME)
+      .values(
+        TITLE to event.title,
+        DESCRIPTION to event.description,
+        EVENT_DATE to event.date,
+        EVENT_TIME to event.time,
+        LOCATION to event.location
+      )
+      .run()
+  }
+}
