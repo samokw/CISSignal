@@ -495,7 +495,7 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
         }
 
         Log.d(TAG, "Max duration: " + maxDuration + " sec");
-
+// Testing
         captureButton.setVideoCaptureListener(new CameraXVideoCaptureHelper(
             this,
             captureButton,
