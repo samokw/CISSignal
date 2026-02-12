@@ -9125,5 +9125,9 @@
     <!-- Dialog body when failing to pin a message -->
     <string name="PinnedMessage__check_connection">Check your connection and try again.</string>
 
+    <!-- AudioView -->
+    <!-- Placeholder text displayed below voice messages for transcription -->
+    <string name="AudioView__transcription_placeholder">This is the transcribed text below the voice message</string>
+
     <!-- EOF -->
 </resources>
