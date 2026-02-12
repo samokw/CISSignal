@@ -2,8 +2,11 @@
 <resources>
     <!-- Navigation Tab -->
     <string name="ConversationListTabs__events">Events</string>
-    
+
     <!-- EventScheduleActivity -->
-    <string name="EventScheduleActivity_title">Event Schedule</string>
+    <string name="EventScheduleActivity_title">Events</string>
     <string name="EventScheduleActivity_no_events">No Events</string>
+    <string name="EventScheduleActivity_add_event">Add event</string>
+    <string name="EventScheduleActivity_search_events">Search</string>
+    <string name="EventScheduleActivity_filter">Filter</string>
 </resources>
