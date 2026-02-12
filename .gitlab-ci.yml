@@ -2,6 +2,7 @@ image: eclipse-temurin:17-jdk-jammy
 
 stages:
   - build
+  - lint
   - test
 
 cache:
@@ -42,6 +43,22 @@ assembleDebug:
     - self-hosted
   script:
     - ./gradlew assembleDebug --no-daemon -x lint -x test
+
+lintDebug:
+  only:
+    - push
+  interruptible: true
+  stage: lint
+  timeout: 2h
+  allow_failure: true
+  tags:
+    - self-hosted
+  script:
+    - ./gradlew :Signal-Android:lintPlayProdDebug --no-daemon --console=plain
+  artifacts:
+    when: always
+    paths:
+      - app/build/reports/lint-results-playProdDebug.html
 
 debugTests:
   only:
