@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation Tab -->
+    <string name="ConversationListTabs__events">Events</string>
+    
+    <!-- EventScheduleActivity -->
+    <string name="EventScheduleActivity_title">Event Schedule</string>
+    <string name="EventScheduleActivity_no_events">No Events</string>
+</resources>
