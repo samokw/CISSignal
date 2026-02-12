@@ -493,6 +493,7 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
         if (controller.getMaxVideoDuration() > 0) {
           maxDuration = controller.getMaxVideoDuration();
         }
+        // 67
 
         Log.d(TAG, "Max duration: " + maxDuration + " sec");
 // Testing
