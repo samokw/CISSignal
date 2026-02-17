@@ -1594,12 +1594,6 @@
                 android:resource="@xml/file_provider_paths" />
 
         </provider>
-        <activity
-            android:name=".eventschedule.EventScheduleActivity"
-            android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
-
-
 
     </application>
 </manifest>

@@ -3,10 +3,10 @@
     <!-- Navigation Tab -->
     <string name="ConversationListTabs__events">Events</string>
 
-    <!-- EventScheduleActivity -->
-    <string name="EventScheduleActivity_title">Events</string>
-    <string name="EventScheduleActivity_no_events">No Events</string>
-    <string name="EventScheduleActivity_add_event">Add event</string>
-    <string name="EventScheduleActivity_search_events">Search</string>
-    <string name="EventScheduleActivity_filter">Filter</string>
+    <!-- EventSchedule -->
+    <string name="EventSchedule_title">Events</string>
+    <string name="EventSchedule_no_events">No Events</string>
+    <string name="EventSchedule_add_event">Add event</string>
+    <string name="EventSchedule_search_events">Search</string>
+    <string name="EventSchedule_filter">Filter</string>
 </resources>

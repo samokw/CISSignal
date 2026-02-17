@@ -56,26 +56,27 @@ class CreateEventDialog(
       timeSelector.text = timeFormat.format(event.time)
     }
 
-    // Set up date selector
+    // Setting up the date selector
     dateSelector.setOnClickListener {
       showDatePicker()
     }
 
-    // Set up time selector
+    // Setting up the time selector
     timeSelector.setOnClickListener {
       showTimePicker()
     }
 
     val dialogTitle = if (eventToEdit != null) "Edit Event" else "Create Event"
 
+    // Initializing the dialog
     val dialog = MaterialAlertDialogBuilder(requireContext())
       .setTitle(dialogTitle)
       .setView(view)
-      .setPositiveButton("Submit", null) // Set to null initially
+      .setPositiveButton("Submit", null)
       .setNegativeButton("Cancel", null)
       .create()
 
-    // Override the submit button to prevent auto-dismiss on validation failure
+    // Ensures the dialog doesn't close when there is a validation failure
     dialog.setOnShowListener {
       val submitButton = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
       submitButton.setOnClickListener {
@@ -98,7 +99,7 @@ class CreateEventDialog(
         selectedDate = newCalendar.timeInMillis
         hasSelectedDate = true
 
-        // Update display
+        // Updating the display
         val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
         dateSelector.text = dateFormat.format(selectedDate)
       },
@@ -121,7 +122,7 @@ class CreateEventDialog(
         selectedTime = newCalendar.timeInMillis
         hasSelectedTime = true
 
-        // Update display
+        // Updating the display
         val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
         timeSelector.text = timeFormat.format(selectedTime)
       },
@@ -134,7 +135,7 @@ class CreateEventDialog(
   private fun saveEvent() {
     val title = titleInput.text?.toString()?.trim() ?: ""
 
-    // Validation
+    // Input Validation
     if (title.isEmpty()) {
       Toast.makeText(
         requireContext(),
@@ -174,14 +175,14 @@ class CreateEventDialog(
       description = description
     )
 
-    // Save to database using your team's EventScheduleTable
+    // Saving to the new event table in the database
     if (eventToEdit != null) {
       SignalDatabase.eventSchedule.updateEvent(event)
     } else {
       SignalDatabase.eventSchedule.insertEvent(event)
     }
 
-    // Notify parent activity to refresh the list
+    // Notify the activity to refresh the list
     onEventCreated()
 
     dismiss()
