@@ -47,16 +47,7 @@ class EventScheduleActivity : AppCompatActivity() {
     recyclerView.adapter = adapter
 
     addButton.setOnClickListener {
-      lifecycleScope.launch {
-        withContext(Dispatchers.IO) {
-
-          val cal = Calendar.getInstance()
-          //THis is test code and needs to be taken out for proper functionality
-          cal.set(2026, Calendar.FEBRUARY, 11, 18, 0, 0)
-          SignalDatabase.eventSchedule.insertEvent(Event(title = "Test ADD", date = cal.timeInMillis, time = cal.timeInMillis, location = "By Phone Call"))
-        }
-        loadEvents()
-      }
+      showCreateEventDialog()
     }
 
     loadEvents()
@@ -91,6 +82,12 @@ class EventScheduleActivity : AppCompatActivity() {
     }
   }
 
+  private fun showCreateEventDialog() {
+    val dialog = CreateEventDialog {
+      loadEvents()
+    }
+    dialog.show(supportFragmentManager, CreateEventDialog.TAG)
+  }
 
 
   override fun onSupportNavigateUp(): Boolean {

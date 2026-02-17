@@ -1,0 +1,172 @@
+package org.thoughtcrime.securesms.eventschedule
+
+import android.app.DatePickerDialog
+import android.app.Dialog
+import android.app.TimePickerDialog
+import android.os.Bundle
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.DialogFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.database.SignalDatabase
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * Dialog for creating a new event.
+ */
+class CreateEventDialog(
+  private val onEventCreated: () -> Unit
+) : DialogFragment() {
+
+  private lateinit var titleInput: TextInputEditText
+  private lateinit var dateSelector: TextView
+  private lateinit var timeSelector: TextView
+  private lateinit var locationInput: TextInputEditText
+  private lateinit var descriptionInput: TextInputEditText
+
+  private var selectedDate: Long = System.currentTimeMillis()
+  private var selectedTime: Long = System.currentTimeMillis()
+  private var hasSelectedDate = false
+  private var hasSelectedTime = false
+
+  override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+    val view = layoutInflater.inflate(R.layout.dialog_create_event, null)
+
+    titleInput = view.findViewById(R.id.event_title_input)
+    dateSelector = view.findViewById(R.id.date_selector)
+    timeSelector = view.findViewById(R.id.time_selector)
+    locationInput = view.findViewById(R.id.event_location_input)
+    descriptionInput = view.findViewById(R.id.event_description_input)
+
+    // Set up date selector
+    dateSelector.setOnClickListener {
+      showDatePicker()
+    }
+
+    // Set up time selector
+    timeSelector.setOnClickListener {
+      showTimePicker()
+    }
+
+    val dialog = MaterialAlertDialogBuilder(requireContext())
+      .setTitle("Create Event")
+      .setView(view)
+      .setPositiveButton("Submit", null) // Set to null initially
+      .setNegativeButton("Cancel", null)
+      .create()
+
+    // Override the submit button to prevent auto-dismiss on validation failure
+    dialog.setOnShowListener {
+      val submitButton = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+      submitButton.setOnClickListener {
+        saveEvent()
+      }
+    }
+
+    return dialog
+  }
+
+  private fun showDatePicker() {
+    val calendar = Calendar.getInstance()
+    calendar.timeInMillis = selectedDate
+
+    DatePickerDialog(
+      requireContext(),
+      { _, year, month, dayOfMonth ->
+        val newCalendar = Calendar.getInstance()
+        newCalendar.set(year, month, dayOfMonth)
+        selectedDate = newCalendar.timeInMillis
+        hasSelectedDate = true
+
+        // Update display
+        val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+        dateSelector.text = dateFormat.format(selectedDate)
+      },
+      calendar.get(Calendar.YEAR),
+      calendar.get(Calendar.MONTH),
+      calendar.get(Calendar.DAY_OF_MONTH)
+    ).show()
+  }
+
+  private fun showTimePicker() {
+    val calendar = Calendar.getInstance()
+    calendar.timeInMillis = selectedTime
+
+    TimePickerDialog(
+      requireContext(),
+      { _, hourOfDay, minute ->
+        val newCalendar = Calendar.getInstance()
+        newCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
+        newCalendar.set(Calendar.MINUTE, minute)
+        selectedTime = newCalendar.timeInMillis
+        hasSelectedTime = true
+
+        // Update display
+        val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
+        timeSelector.text = timeFormat.format(selectedTime)
+      },
+      calendar.get(Calendar.HOUR_OF_DAY),
+      calendar.get(Calendar.MINUTE),
+      false // 12-hour format
+    ).show()
+  }
+
+  private fun saveEvent() {
+    val title = titleInput.text?.toString()?.trim() ?: ""
+
+    // Validation
+    if (title.isEmpty()) {
+      Toast.makeText(
+        requireContext(),
+        "Event title is required",
+        Toast.LENGTH_SHORT
+      ).show()
+      return
+    }
+
+    if (!hasSelectedDate) {
+      Toast.makeText(
+        requireContext(),
+        "Please select a date",
+        Toast.LENGTH_SHORT
+      ).show()
+      return
+    }
+
+    if (!hasSelectedTime) {
+      Toast.makeText(
+        requireContext(),
+        "Please select a time",
+        Toast.LENGTH_SHORT
+      ).show()
+      return
+    }
+
+    val location = locationInput.text?.toString()?.trim() ?: ""
+    val description = descriptionInput.text?.toString()?.trim() ?: ""
+
+    val event = Event(
+      title = title,
+      date = selectedDate,
+      time = selectedTime,
+      location = location,
+      description = description
+    )
+
+    // Save to database using your team's EventScheduleTable
+    SignalDatabase.eventSchedule.insertEvent(event)
+
+    // Notify parent activity to refresh the list
+    onEventCreated()
+
+    dismiss()
+  }
+
+  companion object {
+    const val TAG = "CreateEventDialog"
+  }
+}
