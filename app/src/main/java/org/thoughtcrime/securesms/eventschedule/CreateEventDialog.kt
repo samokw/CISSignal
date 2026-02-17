@@ -19,7 +19,8 @@ import java.util.Locale
  * Dialog for creating a new event.
  */
 class CreateEventDialog(
-  private val onEventCreated: () -> Unit
+  private val onEventCreated: () -> Unit,
+  private val eventToEdit: Event? = null
 ) : DialogFragment() {
 
   private lateinit var titleInput: TextInputEditText
@@ -28,10 +29,10 @@ class CreateEventDialog(
   private lateinit var locationInput: TextInputEditText
   private lateinit var descriptionInput: TextInputEditText
 
-  private var selectedDate: Long = System.currentTimeMillis()
-  private var selectedTime: Long = System.currentTimeMillis()
-  private var hasSelectedDate = false
-  private var hasSelectedTime = false
+  private var selectedDate: Long = eventToEdit?.date ?: System.currentTimeMillis()
+  private var selectedTime: Long = eventToEdit?.time ?: System.currentTimeMillis()
+  private var hasSelectedDate = eventToEdit != null
+  private var hasSelectedTime = eventToEdit != null
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     val view = layoutInflater.inflate(R.layout.dialog_create_event, null)
@@ -41,6 +42,19 @@ class CreateEventDialog(
     timeSelector = view.findViewById(R.id.time_selector)
     locationInput = view.findViewById(R.id.event_location_input)
     descriptionInput = view.findViewById(R.id.event_description_input)
+
+    // Pre-populate fields if editing
+    eventToEdit?.let { event ->
+      titleInput.setText(event.title)
+      locationInput.setText(event.location)
+      descriptionInput.setText(event.description)
+
+      val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+      dateSelector.text = dateFormat.format(event.date)
+
+      val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
+      timeSelector.text = timeFormat.format(event.time)
+    }
 
     // Set up date selector
     dateSelector.setOnClickListener {
@@ -52,8 +66,10 @@ class CreateEventDialog(
       showTimePicker()
     }
 
+    val dialogTitle = if (eventToEdit != null) "Edit Event" else "Create Event"
+
     val dialog = MaterialAlertDialogBuilder(requireContext())
-      .setTitle("Create Event")
+      .setTitle(dialogTitle)
       .setView(view)
       .setPositiveButton("Submit", null) // Set to null initially
       .setNegativeButton("Cancel", null)
@@ -150,6 +166,7 @@ class CreateEventDialog(
     val description = descriptionInput.text?.toString()?.trim() ?: ""
 
     val event = Event(
+      id = eventToEdit?.id ?: 0,
       title = title,
       date = selectedDate,
       time = selectedTime,
@@ -158,7 +175,11 @@ class CreateEventDialog(
     )
 
     // Save to database using your team's EventScheduleTable
-    SignalDatabase.eventSchedule.insertEvent(event)
+    if (eventToEdit != null) {
+      SignalDatabase.eventSchedule.updateEvent(event)
+    } else {
+      SignalDatabase.eventSchedule.insertEvent(event)
+    }
 
     // Notify parent activity to refresh the list
     onEventCreated()

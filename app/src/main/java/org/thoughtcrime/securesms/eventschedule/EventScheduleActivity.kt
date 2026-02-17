@@ -24,7 +24,7 @@ import java.util.Calendar
 /**
  * Activity for displaying the list of scheduled events.
  */
-class EventScheduleActivity : AppCompatActivity() {
+class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventClickListener {
 
   private lateinit var recyclerView: RecyclerView
   private lateinit var emptyStateText: TextView
@@ -42,7 +42,7 @@ class EventScheduleActivity : AppCompatActivity() {
     emptyStateText = findViewById(R.id.empty_state_text)
     val addButton: ImageButton = findViewById(R.id.add_event_button)
 
-    adapter = EventScheduleAdapter()
+    adapter = EventScheduleAdapter(this)
     recyclerView.layoutManager = LinearLayoutManager(this)
     recyclerView.adapter = adapter
 
@@ -51,6 +51,10 @@ class EventScheduleActivity : AppCompatActivity() {
     }
 
     loadEvents()
+  }
+
+  override fun onEventClick(event: Event) {
+    showEventOptionsDialog(event)
   }
 
   private fun loadEvents() {
@@ -83,10 +87,61 @@ class EventScheduleActivity : AppCompatActivity() {
   }
 
   private fun showCreateEventDialog() {
-    val dialog = CreateEventDialog {
-      loadEvents()
-    }
+    val dialog = CreateEventDialog(
+      onEventCreated = {
+        loadEvents()
+      }
+    )
     dialog.show(supportFragmentManager, CreateEventDialog.TAG)
+  }
+
+  private fun showEventOptionsDialog(event: Event) {
+    val options = arrayOf("Edit", "Delete")
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+      .setTitle(event.title)
+      .setItems(options) { _, which ->
+        when (which) {
+          0 -> showEditEventDialog(event)
+          1 -> confirmDeleteEvent(event)
+        }
+      }
+      .show()
+  }
+
+  private fun showEditEventDialog(event: Event) {
+    val dialog = CreateEventDialog(
+      onEventCreated = {
+        loadEvents()
+      },
+      eventToEdit = event
+    )
+    dialog.show(supportFragmentManager, CreateEventDialog.TAG)
+  }
+
+  private fun confirmDeleteEvent(event: Event) {
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+      .setTitle("Delete Event")
+      .setMessage("Are you sure you want to delete \"${event.title}\"?")
+      .setPositiveButton("Delete") { _, _ ->
+        deleteEvent(event)
+      }
+      .setNegativeButton("Cancel", null)
+      .show()
+  }
+
+  private fun deleteEvent(event: Event) {
+    lifecycleScope.launch {
+      try {
+        withContext(Dispatchers.IO) {
+          SignalDatabase.eventSchedule.deleteEvent(event.id)
+        }
+        Toast.makeText(this@EventScheduleActivity, "Event deleted", Toast.LENGTH_SHORT).show()
+        loadEvents()
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed to delete event", e)
+        Toast.makeText(this@EventScheduleActivity, "Failed to delete event: ${e.message}", Toast.LENGTH_LONG).show()
+      }
+    }
   }
 
 

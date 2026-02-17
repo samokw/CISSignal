@@ -6,6 +6,7 @@
 package org.thoughtcrime.securesms.database
 
 import android.content.Context
+import androidx.core.content.contentValuesOf
 import org.signal.core.util.insertInto
 import org.signal.core.util.readToList
 import org.signal.core.util.requireLong
@@ -66,5 +67,20 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
         LOCATION to event.location
       )
       .run()
+  }
+
+  fun updateEvent(event: Event): Int {
+    val values = contentValuesOf(
+      TITLE to event.title,
+      DESCRIPTION to event.description,
+      EVENT_DATE to event.date,
+      EVENT_TIME to event.time,
+      LOCATION to event.location
+    )
+    return writableDatabase.update(TABLE_NAME, values, "$ID = ?", arrayOf(event.id.toString()))
+  }
+
+  fun deleteEvent(eventId: Long): Int {
+    return writableDatabase.delete(TABLE_NAME, "$ID = ?", arrayOf(eventId.toString()))
   }
 }

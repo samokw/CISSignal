@@ -10,7 +10,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class EventScheduleAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class EventScheduleAdapter(
+  private val onEventClickListener: OnEventClickListener? = null
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+  interface OnEventClickListener {
+    fun onEventClick(event: Event)
+  }
 
   companion object {
     private const val VIEW_TYPE_MONTH_HEADER = 0
@@ -72,7 +78,7 @@ class EventScheduleAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
   override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
     when (val item = items[position]) {
       is ListItem.MonthHeader -> (holder as MonthHeaderViewHolder).bind(item)
-      is ListItem.EventItem -> (holder as EventCardViewHolder).bind(item.event)
+      is ListItem.EventItem -> (holder as EventCardViewHolder).bind(item.event, onEventClickListener)
     }
   }
 
@@ -93,7 +99,7 @@ class EventScheduleAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private val dateFormat = SimpleDateFormat("EEEE, MMMM d", Locale.getDefault())
     private val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
 
-    fun bind(event: Event) {
+    fun bind(event: Event, clickListener: OnEventClickListener?) {
       titleText.text = event.title
       dateText.text = dateFormat.format(Date(event.date))
       timeText.text = timeFormat.format(Date(event.time))
@@ -104,6 +110,10 @@ class EventScheduleAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         locationText.visibility = View.VISIBLE
       } else {
         locationText.visibility = View.GONE
+      }
+
+      itemView.setOnClickListener {
+        clickListener?.onEventClick(event)
       }
     }
   }
