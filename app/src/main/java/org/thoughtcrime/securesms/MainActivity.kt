@@ -124,6 +124,7 @@ import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.conversationlist.model.UnreadPaymentsLiveData
 import org.thoughtcrime.securesms.devicetransfer.olddevice.OldDeviceExitActivity
 import org.thoughtcrime.securesms.eventschedule.EventScheduleActivity
+import org.thoughtcrime.securesms.eventschedule.EventScheduleFragment
 import org.thoughtcrime.securesms.groups.ui.creategroup.CreateGroupActivity
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity
@@ -655,7 +656,12 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
                   }
 
                   MainNavigationListLocation.EVENTS -> {
-                    // Events tab launches EventScheduleActivity
+                    val state = key(destination) { rememberFragmentState() }
+                    AndroidFragment(
+                      clazz = EventScheduleFragment::class.java,
+                      fragmentState = state,
+                      modifier = Modifier.fillMaxSize()
+                    )
                   }
                 }
 
@@ -834,17 +840,12 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
     when (startingTab) {
       MainNavigationListLocation.CHATS -> mainNavigationViewModel.onChatsSelected()
       MainNavigationListLocation.ARCHIVE -> mainNavigationViewModel.onArchiveSelected()
-        MainNavigationListLocation.EVENTS -> {
-          startActivity(EventScheduleActivity.newIntent(this@MainActivity))
-        }
+      MainNavigationListLocation.EVENTS -> mainNavigationViewModel.onEventsSelected()
       MainNavigationListLocation.CALLS -> mainNavigationViewModel.onCallsSelected()
       MainNavigationListLocation.STORIES -> {
         if (Stories.isFeatureEnabled()) {
           mainNavigationViewModel.onStoriesSelected()
         }
-      }
-      MainNavigationListLocation.EVENTS -> {
-        startActivity(EventScheduleActivity.newIntent(this))
       }
 
       null -> Unit
@@ -1286,7 +1287,7 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
         MainNavigationListLocation.STORIES -> mainNavigationViewModel.onStoriesSelected()
         MainNavigationListLocation.ARCHIVE -> mainNavigationViewModel.onArchiveSelected()
         MainNavigationListLocation.EVENTS -> {
-          startActivity(EventScheduleActivity.newIntent(this@MainActivity))
+          mainNavigationViewModel.onEventsSelected()
         }
       }
     }

@@ -1,49 +1,50 @@
 package org.thoughtcrime.securesms.eventschedule
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
-import android.widget.EditText
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.database.EventScheduleTable
 import org.thoughtcrime.securesms.database.SignalDatabase
-import java.util.Calendar
 
 /**
- * Activity for displaying the list of scheduled events.
+ * Fragment for displaying the list of scheduled events.
  */
-class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventClickListener {
+class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListener {
 
   private lateinit var recyclerView: RecyclerView
   private lateinit var emptyStateText: TextView
   private lateinit var adapter: EventScheduleAdapter
 
+  override fun onCreateView(
+    inflater: LayoutInflater,
+    container: ViewGroup?,
+    savedInstanceState: Bundle?
+  ): View? {
+    return inflater.inflate(R.layout.fragment_event_schedule, container, false)
+  }
 
-  //Needs to be rewritten to more pull up new form for adding events
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_event_schedule)
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
 
-    supportActionBar?.hide()
-
-    recyclerView = findViewById(R.id.events_recycler_view)
-    emptyStateText = findViewById(R.id.empty_state_text)
-    val addButton: ImageButton = findViewById(R.id.add_event_button)
+    recyclerView = view.findViewById(R.id.events_recycler_view)
+    emptyStateText = view.findViewById(R.id.empty_state_text)
+    val addButton: ImageButton = view.findViewById(R.id.add_event_button)
 
     adapter = EventScheduleAdapter(this)
-    recyclerView.layoutManager = LinearLayoutManager(this)
+    recyclerView.layoutManager = LinearLayoutManager(requireContext())
     recyclerView.adapter = adapter
 
     addButton.setOnClickListener {
@@ -58,7 +59,7 @@ class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventC
   }
 
   private fun loadEvents() {
-    lifecycleScope.launch {
+    viewLifecycleOwner.lifecycleScope.launch {
       try {
         val events = withContext(Dispatchers.IO) {
           val db = SignalDatabase.eventSchedule
@@ -79,7 +80,7 @@ class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventC
         }
       } catch (e: Exception) {
         Log.e(TAG, "Failed to load events", e)
-        Toast.makeText(this@EventScheduleActivity, "Failed to load events: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(), "Failed to load events: ${e.message}", Toast.LENGTH_LONG).show()
         emptyStateText.isVisible = true
         recyclerView.isVisible = false
       }
@@ -92,12 +93,12 @@ class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventC
         loadEvents()
       }
     )
-    dialog.show(supportFragmentManager, CreateEventDialog.TAG)
+    dialog.show(childFragmentManager, CreateEventDialog.TAG)
   }
 
   private fun showEventOptionsDialog(event: Event) {
     val options = arrayOf("Edit", "Delete")
-    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
       .setTitle(event.title)
       .setItems(options) { _, which ->
         when (which) {
@@ -115,11 +116,11 @@ class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventC
       },
       eventToEdit = event
     )
-    dialog.show(supportFragmentManager, CreateEventDialog.TAG)
+    dialog.show(childFragmentManager, CreateEventDialog.TAG)
   }
 
   private fun confirmDeleteEvent(event: Event) {
-    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
       .setTitle("Delete Event")
       .setMessage("Are you sure you want to delete \"${event.title}\"?")
       .setPositiveButton("Delete") { _, _ ->
@@ -130,31 +131,21 @@ class EventScheduleActivity : AppCompatActivity(), EventScheduleAdapter.OnEventC
   }
 
   private fun deleteEvent(event: Event) {
-    lifecycleScope.launch {
+    viewLifecycleOwner.lifecycleScope.launch {
       try {
         withContext(Dispatchers.IO) {
           SignalDatabase.eventSchedule.deleteEvent(event.id)
         }
-        Toast.makeText(this@EventScheduleActivity, "Event deleted", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), "Event deleted", Toast.LENGTH_SHORT).show()
         loadEvents()
       } catch (e: Exception) {
         Log.e(TAG, "Failed to delete event", e)
-        Toast.makeText(this@EventScheduleActivity, "Failed to delete event: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(), "Failed to delete event: ${e.message}", Toast.LENGTH_LONG).show()
       }
     }
   }
 
-
-  override fun onSupportNavigateUp(): Boolean {
-    finish()
-    return true
-  }
-
   companion object {
-    private val TAG = Log.tag(EventScheduleActivity::class)
-
-    fun newIntent(context: Context): Intent {
-      return Intent(context, EventScheduleActivity::class.java)
-    }
+    private val TAG = Log.tag(EventScheduleFragment::class)
   }
 }
