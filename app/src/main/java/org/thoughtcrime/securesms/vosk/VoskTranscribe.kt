@@ -21,12 +21,12 @@ class VoskTranscribe private constructor(private val context: Context) {
     private val TAG = Log.tag(VoskTranscribe::class.java)
     private const val MODEL_NAME = "vosk"
     private const val SAMPLE_RATE = 16000f
-    
+
     private lateinit var appContext: Context
-    
+
     // Lazy singleton - created once on first access
     val instance: VoskTranscribe by lazy { VoskTranscribe(appContext) }
-    
+
     fun init(context: Context) {
       appContext = context.applicationContext
     }
@@ -37,7 +37,6 @@ class VoskTranscribe private constructor(private val context: Context) {
 
   val isModelLoaded: Boolean
     get() = model != null
-
 
   fun loadModel() {
     if (model != null) {
@@ -61,9 +60,6 @@ class VoskTranscribe private constructor(private val context: Context) {
 
     Log.d(TAG, "Vosk model loaded successfully")
   }
-
-
-
 
   fun transcribe(uri: Uri): String {
     if (model == null) {
@@ -98,7 +94,7 @@ class VoskTranscribe private constructor(private val context: Context) {
     // Read audio file as raw bytes and feed to recognizer
     val inputStream = audioFile.inputStream()
     val buffer = ByteArray(4096)
-    
+
     inputStream.use { stream ->
       var bytesRead: Int
       while (stream.read(buffer).also { bytesRead = it } != -1) {
@@ -123,7 +119,7 @@ class VoskTranscribe private constructor(private val context: Context) {
     return transcription
   }
 
-  //this is called when transcription is done and returned
+  // this is called when transcription is done and returned
   fun release() {
     recognizer?.close()
     recognizer = null
@@ -132,13 +128,11 @@ class VoskTranscribe private constructor(private val context: Context) {
     Log.d(TAG, "Release complete")
   }
 
-
   private fun extractModelFromAssets(targetDir: File) {
     targetDir.mkdirs()
 
     val assetManager = context.assets
     val modelPath = MODEL_NAME
-
 
     copyAssetFolder(assetManager, modelPath, targetDir)
   }
@@ -151,7 +145,7 @@ class VoskTranscribe private constructor(private val context: Context) {
     val files = assetManager.list(assetPath) ?: emptyArray()
 
     if (files.isEmpty()) {
-      //if file, copy
+      // if file, copy
       copyAssetFile(assetManager, assetPath, targetDir)
     } else {
       // if folder, recurse

@@ -54,11 +54,12 @@ lintDebug:
   tags:
     - self-hosted
   script:
-    - ./gradlew :Signal-Android:lintPlayProdDebug --no-daemon --console=plain
+    - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain
   artifacts:
     when: always
     paths:
       - app/build/reports/lint-results-playProdDebug.html
+      - app/build/reports/ktlint/
 
 debugTests:
   only:

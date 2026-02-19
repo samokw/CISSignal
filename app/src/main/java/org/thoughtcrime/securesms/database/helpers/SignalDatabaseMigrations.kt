@@ -154,7 +154,6 @@ import org.thoughtcrime.securesms.database.helpers.migration.V297_AddPinnedMessa
 import org.thoughtcrime.securesms.database.helpers.migration.V298_DoNotBackupReleaseNotes
 import org.thoughtcrime.securesms.database.helpers.migration.V299_AddAttachmentMetadataTable
 import org.thoughtcrime.securesms.database.helpers.migration.V300_AddTranscriptionColumn
-
 import org.thoughtcrime.securesms.database.SQLiteDatabase as SignalSqliteDatabase
 
 /**
@@ -360,13 +359,10 @@ object SignalDatabaseMigrations {
         throw ftsException
       }
 
-
       Log.i(TAG, "Successfully completed migration for version $version in ${System.currentTimeMillis() - startTime} ms")
     }
 
     db.setForeignKeyConstraintsEnabled(initialForeignKeyState)
-
-
   }
 
   @JvmStatic

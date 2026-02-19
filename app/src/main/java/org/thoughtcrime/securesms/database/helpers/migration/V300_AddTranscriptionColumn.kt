@@ -6,10 +6,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.thoughtcrime.securesms.database.helpers.migration.SignalDatabaseMigration
-
-
 import org.thoughtcrime.securesms.database.SQLiteDatabase
+import org.thoughtcrime.securesms.database.helpers.migration.SignalDatabaseMigration
 
 /**
  * Adds a transcription column to the message table to support voice message transcriptions.

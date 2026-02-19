@@ -206,8 +206,6 @@ open class SignalDatabase(private val context: Application, databaseSecret: Data
 
     SignalDatabaseMigrations.migratePostTransaction(context, oldVersion)
     Log.i(TAG, "Upgrade complete. Took " + (System.currentTimeMillis() - startTime) + " ms.")
-
-
   }
 
   override val readableDatabase: net.zetetic.database.sqlcipher.SQLiteDatabase
