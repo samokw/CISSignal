@@ -371,9 +371,9 @@ import org.thoughtcrime.securesms.util.views.Stub
 import org.thoughtcrime.securesms.util.visible
 import org.thoughtcrime.securesms.verify.VerifyAutomaticallyEducationSheet
 import org.thoughtcrime.securesms.verify.VerifyIdentityActivity
+import org.thoughtcrime.securesms.vosk.VoskTranscribe
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperDimLevelUtil
-import org.thoughtcrime.securesms.vosk.VoskTranscribe
 import org.thoughtcrime.securesms.window.getWindowSizeClass
 import org.thoughtcrime.securesms.window.isSplitPane
 import java.time.Instant
@@ -2775,7 +2775,6 @@ class ConversationFragment :
                 }
 
                 // Note: Don't call release() - singleton is reused
-
               } catch (e: Exception) {
                 Log.e(TAG, "Transcription failed", e)
                 ThreadUtil.runOnMain {
@@ -2787,7 +2786,6 @@ class ConversationFragment :
                 }
               }
             }
-
           } else {
             Log.e(TAG, "Audio URI is null")
           }
@@ -4190,7 +4188,6 @@ class ConversationFragment :
         ConversationReactionOverlay.Action.PIN_MESSAGE -> handlePinMessage(conversationMessage)
         ConversationReactionOverlay.Action.UNPIN_MESSAGE -> handleUnpinMessage(conversationMessage.messageRecord.id)
         else -> {
-
         }
       }
     }

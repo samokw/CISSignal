@@ -25,6 +25,7 @@ plugins {
   id("com.squareup.wire")
   id("translations")
   id("licenses")
+  id("jacoco")
 }
 
 apply(from = "static-ips.gradle.kts")
@@ -91,6 +92,10 @@ wire {
 
 ktlint {
   version.set("1.5.0")
+}
+
+jacoco {
+  toolVersion = "0.8.12"
 }
 
 android {
@@ -280,6 +285,7 @@ android {
       }
       isDefault = true
       isMinifyEnabled = false
+      enableUnitTestCoverage = true
       proguardFiles(
         getDefaultProguardFile("proguard-android.txt"),
         "proguard/proguard-firebase-messaging.pro",
@@ -678,12 +684,83 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
+  maxHeapSize = "1g"
+  jvmArgs("-Xmx1g", "-Xms256m")
+  forkEvery = 0
   testLogging {
     events("failed")
     exceptionFormat = TestExceptionFormat.FULL
     showCauses = true
     showExceptions = true
     showStackTraces = true
+  }
+}
+
+/**
+ * JaCoCo Report Task
+ *
+ * Generates HTML and XML coverage reports for unit tests.
+ * Excludes auto-generated Android classes (R, BuildConfig, ViewBinding, etc.)
+ *
+ * Sources:
+ * - JaCoCo Gradle Plugin: https://docs.gradle.org/current/userguide/jacoco_plugin.html
+ * - Android coverage setup: https://developer.android.com/studio/test/code-coverage
+ *
+ * Usage: ./gradlew testDebugUnitTest jacocoTestReport
+ * Report: app/build/reports/jacoco/jacocoTestReport/html/index.html
+ */
+tasks.register<JacocoReport>("jacocoTestReport") {
+
+  reports {
+    xml.required.set(true)
+    html.required.set(true)
+  }
+
+  sourceDirectories.setFrom(
+    files(
+      "src/main/java",
+      "src/main/kotlin"
+    )
+  )
+
+  classDirectories.setFrom(
+    fileTree("build/tmp/kotlin-classes/playProdDebug") {
+      exclude(
+        "**/R.class",
+        "**/R\$*.class",
+        "**/BuildConfig.*",
+        "**/Manifest*.*",
+        "**/*_ViewBinding.*",
+        "**/*_ViewBinding\$*.*",
+        "**/*Binding.*",
+        "**/*Binding\$*.*",
+        "**/databinding/**",
+        "**/*_Factory.*",
+        "**/*_Factory\$*.*",
+        "**/*_MembersInjector.*",
+        "**/Hilt_*.*",
+        "**/*_HiltModules*.*",
+        "**/*JsonAdapter.*",
+        "**/*\$Lambda\$*.*",
+        "**/*\$inlined\$*.*"
+      )
+    }
+  )
+
+  // AGP/Gradle versions may emit either .exec or .ec coverage files in different subpaths.
+  executionData.setFrom(
+    fileTree(layout.buildDirectory.get().asFile) {
+      include("**/testPlayProdDebugUnitTest.exec")
+      include("**/testPlayProdDebugUnitTest.ec")
+      include("**/*.exec")
+      include("**/*.ec")
+    }
+  )
+}
+
+afterEvaluate {
+  tasks.named("testPlayProdDebugUnitTest") {
+    finalizedBy("jacocoTestReport")
   }
 }
 

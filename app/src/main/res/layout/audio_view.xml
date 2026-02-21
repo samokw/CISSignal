@@ -51,7 +51,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:paddingBottom="8dp"
-            android:text="This is the transcribed text below the voice message"
+            android:text="@string/AudioView__transcription_placeholder"
             android:textColor="@color/signal_text_secondary"
             android:textSize="12sp"
             android:visibility="gone" />

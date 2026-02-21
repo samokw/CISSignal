@@ -2,6 +2,7 @@ image: eclipse-temurin:17-jdk-jammy
 
 stages:
   - build
+  - lint
   - test
 
 cache:
@@ -13,8 +14,7 @@ variables:
   ANDROID_COMPILE_SDK: "36"
   ANDROID_BUILD_TOOLS: "35.0.0"
   ANDROID_SDK_TOOLS: "9477386"
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -XX:+UseG1GC -XX:MaxMetaspaceSize=512m -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dkotlin.daemon.enabled=false -Dkotlin.compiler.execution.strategy=in-process"
-  _JAVA_OPTIONS: "-Xmx3g"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseG1GC -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=4 -Dorg.gradle.parallel=true -Dkotlin.daemon.jvmargs=-Xmx4g"
   ANDROID_HOME: "${PWD}/android-sdk-root"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -35,25 +35,52 @@ before_script:
 
 assembleDebug:
   only:
-    - merge_requests
+     - push
   interruptible: true
   stage: build
   timeout: 2h
-  variables:
-    KUBERNETES_MEMORY_REQUEST: "6Gi"
-    KUBERNETES_MEMORY_LIMIT: "6Gi"
+  tags:
+    - self-hosted
   script:
-    - ./gradlew compileDebugJavaWithJavac compileDebugKotlin --no-daemon --no-parallel --max-workers=1 -x lint -x assembleDebug -x test -x clean
+    - ./gradlew assembleDebug --no-daemon -x lint -x test
+
+lintDebug:
+  only:
+    - push
+  interruptible: true
+  stage: lint
+  timeout: 2h
+  allow_failure: false
+  tags:
+    - self-hosted
+  script:
+    - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain
+  artifacts:
+    when: always
+    paths:
+      - app/build/reports/lint-results-playProdDebug.html
+      - app/build/reports/ktlint/
+
 debugTests:
   only:
-    - merge_requests
-    - tests/audio-processing
+    - push
   interruptible: true
   stage: test
   timeout: 2h
   allow_failure: true
-  variables:
-    KUBERNETES_MEMORY_REQUEST: "6Gi"
-    KUBERNETES_MEMORY_LIMIT: "6Gi"
+  tags:
+    - self-hosted
   script:
-    - ./gradlew testDebug --no-daemon --no-parallel --max-workers=1 -Pci --console=plain
+    - ./gradlew :Signal-Android:testPlayProdDebugUnitTest :Signal-Android:jacocoTestReport --continue --no-configuration-cache --no-daemon -Pci --console=plain
+  artifacts:
+    when: always
+    paths:
+      - app/build/reports/tests/testPlayProdDebugUnitTest/
+      - app/build/reports/jacoco/jacocoTestReport/
+    reports:
+      junit:
+        - app/build/test-results/testPlayProdDebugUnitTest/*.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
+  coverage: '/Total.*?([0-9]{1,3})%/'

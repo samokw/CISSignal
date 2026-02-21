@@ -233,8 +233,6 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
 
     const val PIN_FOREVER = Long.MAX_VALUE
 
-
-
     const val CREATE_TABLE = """
       CREATE TABLE $TABLE_NAME (
         $ID INTEGER PRIMARY KEY AUTOINCREMENT,
