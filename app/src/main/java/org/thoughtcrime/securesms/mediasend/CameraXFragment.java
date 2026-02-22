@@ -411,11 +411,18 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     View                   galleryButton = requireView().findViewById(R.id.camera_gallery_button);
     View                   countButton   = requireView().findViewById(R.id.camera_review_button);
     CameraXFlashToggleView flashButton   = requireView().findViewById(R.id.camera_flash_button);
+    View                   gridButton    = requireView().findViewById(R.id.camera_grid_button);
 
-      View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
-      gridOverlay.setVisibility(View.VISIBLE);
+    View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
+    gridOverlay.setVisibility(View.GONE);
 
-
+    gridButton.setOnClickListener(v -> {
+        if (gridOverlay.getVisibility() == View.VISIBLE) {
+            gridOverlay.setVisibility(View.GONE);
+        } else {
+            gridOverlay.setVisibility(View.VISIBLE);
+        }
+    });
 
     initializeViewFinderAndControlsPositioning();
 
