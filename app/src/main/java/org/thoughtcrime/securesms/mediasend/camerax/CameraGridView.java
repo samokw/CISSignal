@@ -32,7 +32,7 @@ public class CameraGridView extends View {
         gridPaint = new Paint();
         gridPaint.setColor(ContextCompat.getColor(getContext(), R.color.white));
         gridPaint.setAlpha(128); // 50% transparency
-        gridPaint.setStrokeWidth(1.5f);
+        gridPaint.setStrokeWidth(3f);
         gridPaint.setStyle(Paint.Style.STROKE);
     }
 
