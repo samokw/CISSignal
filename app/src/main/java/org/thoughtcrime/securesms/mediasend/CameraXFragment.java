@@ -9,7 +9,6 @@ import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CountDownTimer;
 import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -108,11 +107,15 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   private View                             missingPermissionsContainer;
   private TextView                         missingPermissionsText;
   private MaterialButton                   allowAccessButton;
-  private int timerDurationSeconds = 0;
-  private static final long MILLIS_PER_SECOND = 1000L;
-  private static final long COUNTDOWN_INTERVAL_MILLIS = 1000L;
 
-    private final Executor    qrAnalysisExecutor = Executors.newSingleThreadExecutor();
+  private TimerCaptureCoordinator timerCoordinator;
+  private GridToggleState gridState;
+
+  private CameraButtonView captureButton;
+  private View flipButton;
+  private CameraXFlashToggleView flashButton;
+
+  private final Executor    qrAnalysisExecutor = Executors.newSingleThreadExecutor();
   private final QrProcessor qrProcessor        = new QrProcessor();
 
   public static CameraXFragment newInstanceForAvatarCapture() {
@@ -124,22 +127,6 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     fragment.setArguments(args);
 
     return fragment;
-  }
-
-  // Added function to force camera to wait for countdown to end before capturing
-  private void startCountdownThenCapture(int seconds, TextView countdown, View captureButton, View flipButton, View flashButton) {
-      countdown.setVisibility(View.VISIBLE);
-
-      CountDownTimer activeCountdown = new CountDownTimer(seconds * MILLIS_PER_SECOND, COUNTDOWN_INTERVAL_MILLIS) {
-          public void onTick(long millisUntilFinished) {
-              countdown.setText(String.valueOf((int) Math.ceil(millisUntilFinished / (double) MILLIS_PER_SECOND)));
-          }
-
-          public void onFinish() {
-              countdown.setVisibility(View.GONE);
-              onCaptureClicked();
-          }
-      }.start();
   }
 
   public static CameraXFragment newInstance(boolean qrScanEnabled) {
@@ -409,22 +396,20 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
 
   @SuppressLint({ "ClickableViewAccessibility", "MissingPermission" })
   private void initControls(LifecycleCameraController lifecycleCameraController) {
-    View                   flipButton    = requireView().findViewById(R.id.camera_flip_button);
-    CameraButtonView       captureButton = requireView().findViewById(R.id.camera_capture_button);
+    this.flipButton    = requireView().findViewById(R.id.camera_flip_button);
+    this.captureButton = requireView().findViewById(R.id.camera_capture_button);
     View                   galleryButton = requireView().findViewById(R.id.camera_gallery_button);
     View                   countButton   = requireView().findViewById(R.id.camera_review_button);
-    CameraXFlashToggleView flashButton   = requireView().findViewById(R.id.camera_flash_button);
+    this.flashButton   = requireView().findViewById(R.id.camera_flash_button);
     View                   gridButton    = requireView().findViewById(R.id.camera_grid_button);
 
     View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
-    gridOverlay.setVisibility(View.GONE);
+    gridState = new GridToggleState(false, null);
+    gridOverlay.setVisibility(gridState.isEnabled() ? View.VISIBLE : View.GONE);
 
     gridButton.setOnClickListener(v -> {
-        if (gridOverlay.getVisibility() == View.VISIBLE) {
-            gridOverlay.setVisibility(View.GONE);
-        } else {
-            gridOverlay.setVisibility(View.VISIBLE);
-        }
+        gridState.toggle();
+        gridOverlay.setVisibility(gridState.isEnabled() ? View.VISIBLE : View.GONE);
     });
 
     initializeViewFinderAndControlsPositioning();
@@ -437,53 +422,83 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     selfieFlash = requireView().findViewById(R.id.camera_selfie_flash);
 
     final ListenableFuture<Void> cameraInitFuture = lifecycleCameraController.getInitializationFuture();
-      // Timer setup
-      View         view           = requireView();
-      View         timerButton    = view.findViewById(R.id.camera_timer_button);
-      LinearLayout timerOptions   = view.findViewById(R.id.camera_timer_options);
-      TextView     timerOff       = view.findViewById(R.id.camera_timer_off);
-      TextView     timer3s        = view.findViewById(R.id.camera_timer_3s);
-      TextView     timer5s        = view.findViewById(R.id.camera_timer_5s);
-      TextView     timer10s       = view.findViewById(R.id.camera_timer_10s);
-      TextView     countdown      = view.findViewById(R.id.camera_timer_countdown);
+    TextView countdown = requireView().findViewById(R.id.camera_timer_countdown);
 
-      timerButton.setOnClickListener(v -> {
-          timerOptions.setVisibility(
-                  timerOptions.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE
-          );
-      });
+    timerCoordinator = new TimerCaptureCoordinator(0, new TimerCaptureCoordinator.Listener() {
+      @Override
+      public void onCountdownStarted() {
+        countdown.setVisibility(View.VISIBLE);
+      }
 
-      timerOff.setOnClickListener(v -> {
-          timerDurationSeconds = 0;
-          timerOptions.setVisibility(View.GONE);
-      });
-      timer3s.setOnClickListener(v -> {
-          timerDurationSeconds = 3;
-          timerOptions.setVisibility(View.GONE);
-      });
-      timer5s.setOnClickListener(v -> {
-          timerDurationSeconds = 5;
-          timerOptions.setVisibility(View.GONE);
-      });
-      timer10s.setOnClickListener(v -> {
-          timerDurationSeconds = 10;
-          timerOptions.setVisibility(View.GONE);
-      });
+      @Override
+      public void onCountdownTick(int secondsLeft) {
+        countdown.setText(String.valueOf(secondsLeft));
+      }
 
-      captureButton.setOnClickListener(v -> {
-          if (hasCameraPermission() && cameraInitFuture.isDone()) {
-              captureButton.setEnabled(false);
-              flipButton.setEnabled(false);
-              flashButton.setEnabled(false);
-              if (timerDurationSeconds > 0) {
-                  startCountdownThenCapture(timerDurationSeconds, countdown, captureButton, flipButton, flashButton);
-              } else {
-                  onCaptureClicked();
-              }
-          } else {
-              Log.i(TAG, "Camera capture button clicked but the camera controller is not yet initialized.");
+      @Override
+      public void onCountdownFinished() {
+        countdown.setVisibility(View.GONE);
+        onCaptureClicked();
+      }
+
+      @Override
+      public void onCountdownCancelled() {
+        countdown.setVisibility(View.GONE);
+      }
+    }, (initialDelayMs, periodMs, tick) -> {
+      final boolean[] cancelled = {false};
+      Runnable repeatingRunnable = new Runnable() {
+        @Override
+        public void run() {
+          if (!cancelled[0]) {
+            tick.run();
+            requireView().postDelayed(this, periodMs);
           }
-      });
+        }
+      };
+      requireView().postDelayed(repeatingRunnable, initialDelayMs);
+      return () -> cancelled[0] = true;
+    });
+
+    View timerButton = requireView().findViewById(R.id.camera_timer_button);
+    LinearLayout timerOptions = requireView().findViewById(R.id.camera_timer_options);
+    TextView timerOff = requireView().findViewById(R.id.camera_timer_off);
+    TextView timer3s = requireView().findViewById(R.id.camera_timer_3s);
+    TextView timer5s = requireView().findViewById(R.id.camera_timer_5s);
+    TextView timer10s = requireView().findViewById(R.id.camera_timer_10s);
+
+    timerButton.setOnClickListener(v -> timerOptions.setVisibility(timerOptions.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+    timerOff.setOnClickListener(v -> {
+      timerCoordinator.setTimerSeconds(0);
+      timerOptions.setVisibility(View.GONE);
+    });
+    timer3s.setOnClickListener(v -> {
+      timerCoordinator.setTimerSeconds(3);
+      timerOptions.setVisibility(View.GONE);
+    });
+    timer5s.setOnClickListener(v -> {
+      timerCoordinator.setTimerSeconds(5);
+      timerOptions.setVisibility(View.GONE);
+    });
+    timer10s.setOnClickListener(v -> {
+      timerCoordinator.setTimerSeconds(10);
+      timerOptions.setVisibility(View.GONE);
+    });
+
+    captureButton.setOnClickListener(v -> {
+      if (hasCameraPermission() && cameraInitFuture.isDone()) {
+        captureButton.setEnabled(false);
+        flipButton.setEnabled(false);
+        flashButton.setEnabled(false);
+        if (!timerCoordinator.onShutterPressed()) {
+          // Countdown started, controls will be re-enabled after capture
+        } else {
+          onCaptureClicked();
+        }
+      } else {
+        Log.i(TAG, "Camera capture button clicked but the camera controller is not yet initialized.");
+      }
+    });
 
     previewView.setScaleType(PREVIEW_SCALE_TYPE);
 
@@ -630,6 +645,9 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
         flashHelper.endFlash();
 
         final boolean flip = cameraController.getCameraSelector() == CameraSelector.DEFAULT_FRONT_CAMERA;
+        captureButton.setEnabled(true);
+        flipButton.setEnabled(true);
+        flashButton.setEnabled(true);
         SimpleTask.run(CameraXFragment.this.getViewLifecycleOwner().getLifecycle(), () -> {
           stopwatch.split("captured");
           try {
@@ -656,6 +674,9 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
       public void onError(@NonNull ImageCaptureException exception) {
         Log.w(TAG, "Failed to capture image due to error " + exception.getImageCaptureError(), exception.getCause());
         flashHelper.endFlash();
+        captureButton.setEnabled(true);
+        flipButton.setEnabled(true);
+        flashButton.setEnabled(true);
         controller.onCameraError();
       }
     });
