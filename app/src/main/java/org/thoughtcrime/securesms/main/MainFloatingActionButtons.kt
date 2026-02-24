@@ -176,7 +176,7 @@ private fun PrimaryActionButton(
       MainNavigationListLocation.STORIES -> {
         { onCameraClick(destination) }
       }
-      MainNavigationListLocation.EVENTS -> onNewChatClick  // No-op for Events
+      MainNavigationListLocation.EVENTS -> onNewChatClick // No-op for Events
     }
   }
 

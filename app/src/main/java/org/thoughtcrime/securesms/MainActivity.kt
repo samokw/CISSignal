@@ -482,7 +482,7 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
                 MainNavigationListLocation.CHATS, MainNavigationListLocation.ARCHIVE -> chatsNavHostController
                 MainNavigationListLocation.CALLS -> callsNavHostController
                 MainNavigationListLocation.STORIES -> storiesNavHostController
-                MainNavigationListLocation.EVENTS -> chatsNavHostController  // Events launches own activity
+                MainNavigationListLocation.EVENTS -> chatsNavHostController // Events launches own activity
               }.navigateToDetailLocation(mainNavigationDetailLocation)
             }
 

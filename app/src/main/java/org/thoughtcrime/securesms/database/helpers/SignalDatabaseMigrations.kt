@@ -155,7 +155,6 @@ import org.thoughtcrime.securesms.database.helpers.migration.V298_DoNotBackupRel
 import org.thoughtcrime.securesms.database.helpers.migration.V299_AddAttachmentMetadataTable
 import org.thoughtcrime.securesms.database.helpers.migration.V300_AddTranscriptionColumn
 import org.thoughtcrime.securesms.database.helpers.migration.V301_AddEventScheduleTable
-
 import org.thoughtcrime.securesms.database.SQLiteDatabase as SignalSqliteDatabase
 
 /**
