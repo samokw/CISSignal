@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation Tab -->
+    <string name="ConversationListTabs__events">Events</string>
+
+    <!-- EventSchedule -->
+    <string name="EventSchedule_title">Events</string>
+    <string name="EventSchedule_no_events">No Events</string>
+    <string name="EventSchedule_add_event">Add event</string>
+    <string name="EventSchedule_search_events">Search</string>
+    <string name="EventSchedule_filter">Filter</string>
+
+    <!-- CreateEventDialog -->
+    <string name="CreateEventDialog_event_title_hint">Event Title</string>
+    <string name="CreateEventDialog_select_date">Select Date</string>
+    <string name="CreateEventDialog_select_time">Select Time</string>
+    <string name="CreateEventDialog_location_hint">Location (optional)</string>
+    <string name="CreateEventDialog_description_hint">Description (optional)</string>
+</resources>

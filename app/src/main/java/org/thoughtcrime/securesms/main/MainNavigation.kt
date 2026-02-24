@@ -81,6 +81,10 @@ enum class MainNavigationListLocation(
   STORIES(
     label = R.string.ConversationListTabs__stories,
     icon = R.raw.stories_28
+  ),
+  EVENTS(
+    label = R.string.ConversationListTabs__events,
+    icon = R.raw.calendar_28
   )
 }
 
@@ -88,6 +92,7 @@ data class MainNavigationState(
   val chatsCount: Int = 0,
   val callsCount: Int = 0,
   val storiesCount: Int = 0,
+  val eventsCount: Int = 0,
   val storyFailure: Boolean = false,
   val isStoriesFeatureEnabled: Boolean = true,
   val currentListLocation: MainNavigationListLocation = MainNavigationListLocation.CHATS,
@@ -123,6 +128,7 @@ fun MainNavigationBar(
         MainNavigationListLocation.CHATS -> state.chatsCount
         MainNavigationListLocation.CALLS -> state.callsCount
         MainNavigationListLocation.STORIES -> state.storiesCount
+        MainNavigationListLocation.EVENTS -> state.eventsCount
       }
 
       val selected = state.currentListLocation == destination
@@ -282,6 +288,7 @@ private fun BoxScope.NavigationRailCountIndicator(
       MainNavigationListLocation.CHATS -> state.chatsCount
       MainNavigationListLocation.CALLS -> state.callsCount
       MainNavigationListLocation.STORIES -> state.storiesCount
+      MainNavigationListLocation.EVENTS -> state.eventsCount
     }
   }
 

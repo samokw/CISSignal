@@ -123,6 +123,7 @@ import org.thoughtcrime.securesms.conversationlist.RestoreCompleteBottomSheetDia
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.conversationlist.model.UnreadPaymentsLiveData
 import org.thoughtcrime.securesms.devicetransfer.olddevice.OldDeviceExitActivity
+import org.thoughtcrime.securesms.eventschedule.EventScheduleFragment
 import org.thoughtcrime.securesms.groups.ui.creategroup.CreateGroupActivity
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity
@@ -350,6 +351,8 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
           MainNavigationListLocation.ARCHIVE -> toolbarViewModel.presentToolbarForConversationListArchiveFragment()
           MainNavigationListLocation.CALLS -> toolbarViewModel.presentToolbarForCallLogFragment()
           MainNavigationListLocation.STORIES -> toolbarViewModel.presentToolbarForStoriesLandingFragment()
+          MainNavigationListLocation.EVENTS -> {}
+          MainNavigationListLocation.EVENTS -> {}
         }
       }
 
@@ -479,6 +482,7 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
                 MainNavigationListLocation.CHATS, MainNavigationListLocation.ARCHIVE -> chatsNavHostController
                 MainNavigationListLocation.CALLS -> callsNavHostController
                 MainNavigationListLocation.STORIES -> storiesNavHostController
+                MainNavigationListLocation.EVENTS -> chatsNavHostController // Events launches own activity
               }.navigateToDetailLocation(mainNavigationDetailLocation)
             }
 
@@ -649,6 +653,15 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
                       modifier = Modifier.fillMaxSize()
                     )
                   }
+
+                  MainNavigationListLocation.EVENTS -> {
+                    val state = key(destination) { rememberFragmentState() }
+                    AndroidFragment(
+                      clazz = EventScheduleFragment::class.java,
+                      fragmentState = state,
+                      modifier = Modifier.fillMaxSize()
+                    )
+                  }
                 }
 
                 MainBottomChrome(
@@ -681,6 +694,10 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
                   navHostController = storiesNavHostController,
                   contentLayoutData = contentLayoutData
                 )
+              }
+
+              MainNavigationListLocation.EVENTS -> {
+                // Events tab launches EventScheduleActivity
               }
             }
           },
@@ -822,6 +839,7 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
     when (startingTab) {
       MainNavigationListLocation.CHATS -> mainNavigationViewModel.onChatsSelected()
       MainNavigationListLocation.ARCHIVE -> mainNavigationViewModel.onArchiveSelected()
+      MainNavigationListLocation.EVENTS -> mainNavigationViewModel.onEventsSelected()
       MainNavigationListLocation.CALLS -> mainNavigationViewModel.onCallsSelected()
       MainNavigationListLocation.STORIES -> {
         if (Stories.isFeatureEnabled()) {
@@ -1267,6 +1285,9 @@ class MainActivity : PassphraseRequiredActivity(), VoiceNoteMediaControllerOwner
         MainNavigationListLocation.CALLS -> mainNavigationViewModel.onCallsSelected()
         MainNavigationListLocation.STORIES -> mainNavigationViewModel.onStoriesSelected()
         MainNavigationListLocation.ARCHIVE -> mainNavigationViewModel.onArchiveSelected()
+        MainNavigationListLocation.EVENTS -> {
+          mainNavigationViewModel.onEventsSelected()
+        }
       }
     }
   }

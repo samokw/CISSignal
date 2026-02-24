@@ -291,6 +291,10 @@ class MainNavigationViewModel(
     onTabSelected(MainNavigationListLocation.STORIES)
   }
 
+  fun onEventsSelected() {
+    onTabSelected(MainNavigationListLocation.EVENTS)
+  }
+
   private fun onTabSelected(destination: MainNavigationListLocation) {
     viewModelScope.launch {
       val currentTab = internalMainNavigationState.value.currentListLocation
