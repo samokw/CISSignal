@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:hint="Event Title"
+            android:hint="@string/CreateEventDialog_event_title_hint"
             app:boxBackgroundMode="outline">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -39,7 +39,7 @@
             android:drawableStart="@drawable/symbol_calendar_24"
             android:drawablePadding="12dp"
             android:padding="16dp"
-            android:text="Select Date"
+            android:text="@string/CreateEventDialog_select_date"
             android:textAppearance="@style/Signal.Text.BodyLarge"
             android:textColor="@color/signal_colorOnSurface" />
 
@@ -55,7 +55,7 @@
             android:drawableStart="@drawable/symbol_timer_24"
             android:drawablePadding="12dp"
             android:padding="16dp"
-            android:text="Select Time"
+            android:text="@string/CreateEventDialog_select_time"
             android:textAppearance="@style/Signal.Text.BodyLarge"
             android:textColor="@color/signal_colorOnSurface" />
 
@@ -64,7 +64,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:hint="Location (optional)"
+            android:hint="@string/CreateEventDialog_location_hint"
             app:boxBackgroundMode="outline">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -79,7 +79,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Description (optional)"
+            android:hint="@string/CreateEventDialog_description_hint"
             app:boxBackgroundMode="outline">
 
             <com.google.android.material.textfield.TextInputEditText
