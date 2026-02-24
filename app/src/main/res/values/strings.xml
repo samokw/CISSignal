@@ -7650,6 +7650,10 @@
     <!-- Displays when the user selects a 10 second timer delay -->
     <string name="CameraControls_timer_10s">10s</string>
 
+    <!-- Camera grid selection options -->
+    <!-- Toggle for grid option when user opens camera -->
+    <string name="CameraControls_toggle_grid_accessibility_label">Toggle Grid</string>
+
     <!-- CallPreference -->
     <!-- Generic group call in call info -->
     <string name="CallPreference__group_call">Group call</string>

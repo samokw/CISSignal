@@ -27,6 +27,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.camera.core.AspectRatio;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageCapture;
@@ -156,10 +157,12 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   public void onAttach(@NonNull Context context) {
     super.onAttach(context);
 
-    if (getActivity() instanceof Controller) {
-      this.controller = (Controller) getActivity();
-    } else if (getParentFragment() instanceof Controller) {
-      this.controller = (Controller) getParentFragment();
+    if (controller == null) {
+      if (getActivity() instanceof Controller) {
+        this.controller = (Controller) getActivity();
+      } else if (getParentFragment() instanceof Controller) {
+        this.controller = (Controller) getParentFragment();
+      }
     }
 
     if (controller == null) {
@@ -411,11 +414,18 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     View                   galleryButton = requireView().findViewById(R.id.camera_gallery_button);
     View                   countButton   = requireView().findViewById(R.id.camera_review_button);
     CameraXFlashToggleView flashButton   = requireView().findViewById(R.id.camera_flash_button);
+    View                   gridButton    = requireView().findViewById(R.id.camera_grid_button);
 
-      View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
-      gridOverlay.setVisibility(View.VISIBLE);
+    View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
+    gridOverlay.setVisibility(View.GONE);
 
-
+    gridButton.setOnClickListener(v -> {
+        if (gridOverlay.getVisibility() == View.VISIBLE) {
+            gridOverlay.setVisibility(View.GONE);
+        } else {
+            gridOverlay.setVisibility(View.VISIBLE);
+        }
+    });
 
     initializeViewFinderAndControlsPositioning();
 
@@ -728,5 +738,10 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     public boolean isFlashEnabled() {
       return cameraController.getImageCaptureFlashMode() == ImageCapture.FLASH_MODE_ON;
     }
+  }
+
+  @VisibleForTesting
+  void setController(@NonNull Controller controller) {
+    this.controller = controller;
   }
 }
