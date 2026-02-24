@@ -2,6 +2,7 @@ package org.thoughtcrime.securesms.conversation;
 
 import androidx.annotation.NonNull;
 
+import org.signal.core.util.logging.Log;
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
@@ -14,6 +15,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class MenuState {
+
+  private static final String TAG = Log.tag(MenuState.class);
 
   private static final int MAX_FORWARDABLE_COUNT = 32;
 
@@ -34,20 +37,20 @@ public final class MenuState {
   private final boolean unpinMessage;
 
   private MenuState(@NonNull Builder builder) {
-    forward        = builder.forward;
-    reply          = builder.reply;
-    details        = builder.details;
+    forward = builder.forward;
+    reply = builder.reply;
+    details = builder.details;
     saveAttachment = builder.saveAttachment;
-    resend         = builder.resend;
-    copy           = builder.copy;
-    delete         = builder.delete;
-    reactions      = builder.reactions;
+    resend = builder.resend;
+    copy = builder.copy;
+    delete = builder.delete;
+    reactions = builder.reactions;
     paymentDetails = builder.paymentDetails;
-    edit           = builder.edit;
-    pollTerminate  = builder.pollTerminate;
-    pinMessage     = builder.pinMessage;
-    unpinMessage   = builder.unpinMessage;
-    transcribe     = builder.transcribe;
+    edit = builder.edit;
+    pollTerminate = builder.pollTerminate;
+    pinMessage = builder.pinMessage;
+    unpinMessage = builder.unpinMessage;
+    transcribe = builder.transcribe;
   }
 
   public boolean shouldShowForwardAction() {
@@ -59,7 +62,7 @@ public final class MenuState {
   }
 
   public boolean shouldShowTranscribeAction() {
-      return transcribe;
+    return transcribe;
   }
 
   public boolean shouldShowDetailsAction() {
@@ -107,28 +110,27 @@ public final class MenuState {
   }
 
   public static MenuState getMenuState(@NonNull Recipient conversationRecipient,
-                                       @NonNull Set<MultiselectPart> selectedParts,
-                                       boolean shouldShowMessageRequest,
-                                       boolean isNonAdminInAnnouncementGroup,
-                                       boolean canEditGroupInfo)
-  {
-    
-    Builder builder          = new Builder();
-    boolean actionMessage    = false;
-    boolean hasText          = false;
-    boolean sharedContact    = false;
-    boolean viewOnce         = false;
-    boolean remoteDelete     = false;
-    boolean hasInMemory      = false;
-    boolean hasPendingMedia  = false;
-    boolean mediaIsSelected  = false;
-    boolean hasGift          = false;
-    boolean hasPayment       = false;
-    boolean hasPoll          = false;
+      @NonNull Set<MultiselectPart> selectedParts,
+      boolean shouldShowMessageRequest,
+      boolean isNonAdminInAnnouncementGroup,
+      boolean canEditGroupInfo) {
+
+    Builder builder = new Builder();
+    boolean actionMessage = false;
+    boolean hasText = false;
+    boolean sharedContact = false;
+    boolean viewOnce = false;
+    boolean remoteDelete = false;
+    boolean hasInMemory = false;
+    boolean hasPendingMedia = false;
+    boolean mediaIsSelected = false;
+    boolean hasGift = false;
+    boolean hasPayment = false;
+    boolean hasPoll = false;
     boolean hasPollTerminate = false;
-    boolean canPinMessage    = false;
-    boolean canUnpinMessage  = false;
-    boolean hasVoiceRec      = false;
+    boolean canPinMessage = false;
+    boolean canUnpinMessage = false;
+    boolean hasVoiceRec = false;
 
     for (MultiselectPart part : selectedParts) {
       MessageRecord messageRecord = part.getMessageRecord();
@@ -175,117 +177,121 @@ public final class MenuState {
         hasPoll = true;
       }
 
-      if (MessageRecordUtil.hasPoll(messageRecord) && !MessageRecordUtil.getPoll(messageRecord).getHasEnded() && messageRecord.isOutgoing()) {
+      if (MessageRecordUtil.hasPoll(messageRecord) && !MessageRecordUtil.getPoll(messageRecord).getHasEnded()
+          && messageRecord.isOutgoing()) {
         hasPollTerminate = true;
       }
 
-      if (messageRecord.isMms()){
-          MmsMessageRecord mmsRecord = (MmsMessageRecord) messageRecord;
-          if (mmsRecord.getSlideDeck() != null && mmsRecord.getSlideDeck().getAudioSlide() != null) {
-              if (mmsRecord.getSlideDeck().getAudioSlide().asAttachment().voiceNote) {
-                  hasVoiceRec = true;
-                  System.out.println("HAS VOICE REC");
-              }
-              else {
-                  System.out.println("DOESNT HAVE VOICE REC");
-              }
+      if (messageRecord.isMms()) {
+        MmsMessageRecord mmsRecord = (MmsMessageRecord) messageRecord;
+        if (mmsRecord.getSlideDeck() != null && mmsRecord.getSlideDeck().getAudioSlide() != null) {
+          if (mmsRecord.getSlideDeck().getAudioSlide().asAttachment().voiceNote) {
+            hasVoiceRec = true;
+            Log.d(TAG, "HAS VOICE REC");
+          } else {
+            Log.d(TAG, "DOESNT HAVE VOICE REC");
           }
+        }
       }
 
-      if (RemoteConfig.sendPinnedMessages() && !messageRecord.isPending() && messageRecord.getPinnedUntil() == 0 && !conversationRecipient.isReleaseNotes() && canEditGroupInfo && !hasGift) {
+      if (RemoteConfig.sendPinnedMessages() && !messageRecord.isPending() && messageRecord.getPinnedUntil() == 0
+          && !conversationRecipient.isReleaseNotes() && canEditGroupInfo && !hasGift) {
         canPinMessage = true;
       }
 
-      if (RemoteConfig.sendPinnedMessages() && messageRecord.getPinnedUntil() != 0 && !conversationRecipient.isReleaseNotes() && canEditGroupInfo && !hasGift) {
+      if (RemoteConfig.sendPinnedMessages() && messageRecord.getPinnedUntil() != 0
+          && !conversationRecipient.isReleaseNotes() && canEditGroupInfo && !hasGift) {
         canUnpinMessage = true;
       }
     }
 
-    boolean shouldShowForwardAction = !actionMessage    &&
-                                      !viewOnce         &&
-                                      !remoteDelete     &&
-                                      !hasPendingMedia  &&
-                                      !hasGift          &&
-                                      !hasPayment       &&
-                                      !hasPoll          &&
-                                      !hasPollTerminate &&
-                                      selectedParts.size() <= MAX_FORWARDABLE_COUNT;
+    boolean shouldShowForwardAction = !actionMessage &&
+        !viewOnce &&
+        !remoteDelete &&
+        !hasPendingMedia &&
+        !hasGift &&
+        !hasPayment &&
+        !hasPoll &&
+        !hasPollTerminate &&
+        selectedParts.size() <= MAX_FORWARDABLE_COUNT;
 
     int uniqueRecords = selectedParts.stream()
-                                     .map(MultiselectPart::getMessageRecord)
-                                     .collect(Collectors.toSet())
-                                     .size();
+        .map(MultiselectPart::getMessageRecord)
+        .collect(Collectors.toSet())
+        .size();
 
     if (uniqueRecords > 1) {
       builder.shouldShowForwardAction(shouldShowForwardAction)
-             .shouldShowReplyAction(false)
-             .shouldShowDetailsAction(false)
-             .shouldShowSaveAttachmentAction(false)
-             .shouldShowResendAction(false)
-             .shouldShowEdit(false)
-             .shouldShowPollTerminate(false)
-             .shouldShowPinMessage(false)
-             .shouldShowUnpinMessage(false);
+          .shouldShowReplyAction(false)
+          .shouldShowDetailsAction(false)
+          .shouldShowSaveAttachmentAction(false)
+          .shouldShowResendAction(false)
+          .shouldShowEdit(false)
+          .shouldShowPollTerminate(false)
+          .shouldShowPinMessage(false)
+          .shouldShowUnpinMessage(false);
     } else {
       MultiselectPart multiSelectRecord = selectedParts.iterator().next();
 
       MessageRecord messageRecord = multiSelectRecord.getMessageRecord();
 
       builder.shouldShowResendAction(messageRecord.isFailed())
-             .shouldShowSaveAttachmentAction(mediaIsSelected &&
-                                             !actionMessage &&
-                                             !viewOnce &&
-                                             messageRecord.isMms() &&
-                                             !hasPendingMedia &&
-                                             !hasGift &&
-                                             !messageRecord.isMmsNotification() &&
-                                             ((MmsMessageRecord)messageRecord).containsMediaSlide() &&
-                                             ((MmsMessageRecord)messageRecord).getSlideDeck().getStickerSlide() == null)
-             .shouldShowForwardAction(shouldShowForwardAction)
-             .shouldShowDetailsAction(!actionMessage && !conversationRecipient.isReleaseNotes())
-             .shouldShowReplyAction(canReplyToMessage(conversationRecipient, actionMessage, messageRecord, shouldShowMessageRequest, isNonAdminInAnnouncementGroup));
+          .shouldShowSaveAttachmentAction(mediaIsSelected &&
+              !actionMessage &&
+              !viewOnce &&
+              messageRecord.isMms() &&
+              !hasPendingMedia &&
+              !hasGift &&
+              !messageRecord.isMmsNotification() &&
+              ((MmsMessageRecord) messageRecord).containsMediaSlide() &&
+              ((MmsMessageRecord) messageRecord).getSlideDeck().getStickerSlide() == null)
+          .shouldShowForwardAction(shouldShowForwardAction)
+          .shouldShowDetailsAction(!actionMessage && !conversationRecipient.isReleaseNotes())
+          .shouldShowReplyAction(canReplyToMessage(conversationRecipient, actionMessage, messageRecord,
+              shouldShowMessageRequest, isNonAdminInAnnouncementGroup));
 
       builder.shouldShowEdit(!actionMessage &&
-                             hasText &&
-                             !multiSelectRecord.getConversationMessage().getOriginalMessage().isFailed() &&
-                             !hasPoll &&
-                             MessageConstraintsUtil.isValidEditMessageSend(multiSelectRecord.getConversationMessage().getOriginalMessage(), System.currentTimeMillis()));
+          hasText &&
+          !multiSelectRecord.getConversationMessage().getOriginalMessage().isFailed() &&
+          !hasPoll &&
+          MessageConstraintsUtil.isValidEditMessageSend(multiSelectRecord.getConversationMessage().getOriginalMessage(),
+              System.currentTimeMillis()));
     }
 
-    return builder.shouldShowCopyAction(!actionMessage && !remoteDelete && hasText && !hasGift && !hasPayment && !hasPoll)
-                  .shouldShowDeleteAction(!hasInMemory && onlyContainsCompleteMessages(selectedParts))
-                  .shouldShowReactions(!conversationRecipient.isReleaseNotes())
-                  .shouldShowPaymentDetails(hasPayment)
-                  .shouldShowPollTerminate(hasPollTerminate)
-                  .shouldShowPinMessage(canPinMessage)
-                  .shouldShowUnpinMessage(canUnpinMessage)
-                  .shouldShowTranscribeAction(hasVoiceRec)
-                  .build();
+    return builder
+        .shouldShowCopyAction(!actionMessage && !remoteDelete && hasText && !hasGift && !hasPayment && !hasPoll)
+        .shouldShowDeleteAction(!hasInMemory && onlyContainsCompleteMessages(selectedParts))
+        .shouldShowReactions(!conversationRecipient.isReleaseNotes())
+        .shouldShowPaymentDetails(hasPayment)
+        .shouldShowPollTerminate(hasPollTerminate)
+        .shouldShowPinMessage(canPinMessage)
+        .shouldShowUnpinMessage(canUnpinMessage)
+        .shouldShowTranscribeAction(hasVoiceRec)
+        .build();
   }
 
   private static boolean onlyContainsCompleteMessages(@NonNull Set<MultiselectPart> multiselectParts) {
     return multiselectParts.stream()
-                           .map(MultiselectPart::getConversationMessage)
-                           .map(ConversationMessage::getMultiselectCollection)
-                           .allMatch(collection -> multiselectParts.containsAll(collection.toSet()));
+        .map(MultiselectPart::getConversationMessage)
+        .map(ConversationMessage::getMultiselectCollection)
+        .allMatch(collection -> multiselectParts.containsAll(collection.toSet()));
   }
 
   public static boolean canReplyToMessage(@NonNull Recipient conversationRecipient,
-                                          boolean actionMessage,
-                                          @NonNull MessageRecord messageRecord,
-                                          boolean isDisplayingMessageRequest,
-                                          boolean isNonAdminInAnnouncementGroup)
-  {
+      boolean actionMessage,
+      @NonNull MessageRecord messageRecord,
+      boolean isDisplayingMessageRequest,
+      boolean isNonAdminInAnnouncementGroup) {
     return !actionMessage &&
-           !isNonAdminInAnnouncementGroup &&
-           !messageRecord.isRemoteDelete() &&
-           !messageRecord.isPending() &&
-           !messageRecord.isFailed() &&
-           !isDisplayingMessageRequest &&
-           messageRecord.isSecure() &&
-           (!conversationRecipient.isGroup() || conversationRecipient.isActiveGroup()) &&
-           !messageRecord.getFromRecipient().isBlocked() &&
-           !conversationRecipient.isReleaseNotes();
+        !isNonAdminInAnnouncementGroup &&
+        !messageRecord.isRemoteDelete() &&
+        !messageRecord.isPending() &&
+        !messageRecord.isFailed() &&
+        !isDisplayingMessageRequest &&
+        messageRecord.isSecure() &&
+        (!conversationRecipient.isGroup() || conversationRecipient.isActiveGroup()) &&
+        !messageRecord.getFromRecipient().isBlocked() &&
+        !conversationRecipient.isReleaseNotes();
   }
 
   public static boolean isActionMessage(@NonNull MessageRecord messageRecord) {
@@ -310,72 +316,86 @@ public final class MenuState {
 
     private boolean transcribe;
 
-    @NonNull Builder shouldShowForwardAction(boolean forward) {
+    @NonNull
+    Builder shouldShowForwardAction(boolean forward) {
       this.forward = forward;
       return this;
     }
 
-    @NonNull Builder shouldShowReplyAction(boolean reply) {
+    @NonNull
+    Builder shouldShowReplyAction(boolean reply) {
       this.reply = reply;
       return this;
     }
-    
-    @NonNull Builder shouldShowTranscribeAction(boolean transcribe){
-        this.transcribe = transcribe;
-        return this;
+
+    @NonNull
+    Builder shouldShowTranscribeAction(boolean transcribe) {
+      this.transcribe = transcribe;
+      return this;
     }
 
-    @NonNull Builder shouldShowDetailsAction(boolean details) {
+    @NonNull
+    Builder shouldShowDetailsAction(boolean details) {
       this.details = details;
       return this;
     }
 
-    @NonNull Builder shouldShowSaveAttachmentAction(boolean saveAttachment) {
+    @NonNull
+    Builder shouldShowSaveAttachmentAction(boolean saveAttachment) {
       this.saveAttachment = saveAttachment;
       return this;
     }
 
-    @NonNull Builder shouldShowResendAction(boolean resend) {
+    @NonNull
+    Builder shouldShowResendAction(boolean resend) {
       this.resend = resend;
       return this;
     }
 
-    @NonNull Builder shouldShowCopyAction(boolean copy) {
+    @NonNull
+    Builder shouldShowCopyAction(boolean copy) {
       this.copy = copy;
       return this;
     }
 
-    @NonNull Builder shouldShowDeleteAction(boolean delete) {
+    @NonNull
+    Builder shouldShowDeleteAction(boolean delete) {
       this.delete = delete;
       return this;
     }
 
-    @NonNull Builder shouldShowReactions(boolean reactions) {
+    @NonNull
+    Builder shouldShowReactions(boolean reactions) {
       this.reactions = reactions;
       return this;
     }
 
-    @NonNull Builder shouldShowPaymentDetails(boolean paymentDetails) {
+    @NonNull
+    Builder shouldShowPaymentDetails(boolean paymentDetails) {
       this.paymentDetails = paymentDetails;
       return this;
     }
 
-    @NonNull Builder shouldShowEdit(boolean edit) {
+    @NonNull
+    Builder shouldShowEdit(boolean edit) {
       this.edit = edit;
       return this;
     }
 
-    @NonNull Builder shouldShowPollTerminate(boolean pollTerminate) {
+    @NonNull
+    Builder shouldShowPollTerminate(boolean pollTerminate) {
       this.pollTerminate = pollTerminate;
       return this;
     }
 
-    @NonNull Builder shouldShowPinMessage(boolean pinMessage) {
+    @NonNull
+    Builder shouldShowPinMessage(boolean pinMessage) {
       this.pinMessage = pinMessage;
       return this;
     }
 
-    @NonNull Builder shouldShowUnpinMessage(boolean unpinMessage) {
+    @NonNull
+    Builder shouldShowUnpinMessage(boolean unpinMessage) {
       this.unpinMessage = unpinMessage;
       return this;
     }

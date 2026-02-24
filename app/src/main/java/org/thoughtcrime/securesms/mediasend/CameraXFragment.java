@@ -27,6 +27,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.camera.core.AspectRatio;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageCapture;
@@ -108,6 +109,8 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   private TextView                         missingPermissionsText;
   private MaterialButton                   allowAccessButton;
   private int timerDurationSeconds = 0;
+  private static final long MILLIS_PER_SECOND = 1000L;
+  private static final long COUNTDOWN_INTERVAL_MILLIS = 1000L;
 
     private final Executor    qrAnalysisExecutor = Executors.newSingleThreadExecutor();
   private final QrProcessor qrProcessor        = new QrProcessor();
@@ -127,9 +130,9 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   private void startCountdownThenCapture(int seconds, TextView countdown, View captureButton, View flipButton, View flashButton) {
       countdown.setVisibility(View.VISIBLE);
 
-      CountDownTimer activeCountdown = new CountDownTimer(seconds * 1000L, 1000) {
+      CountDownTimer activeCountdown = new CountDownTimer(seconds * MILLIS_PER_SECOND, COUNTDOWN_INTERVAL_MILLIS) {
           public void onTick(long millisUntilFinished) {
-              countdown.setText(String.valueOf((int) Math.ceil(millisUntilFinished / 1000.0)));
+              countdown.setText(String.valueOf((int) Math.ceil(millisUntilFinished / (double) MILLIS_PER_SECOND)));
           }
 
           public void onFinish() {
@@ -154,10 +157,12 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   public void onAttach(@NonNull Context context) {
     super.onAttach(context);
 
-    if (getActivity() instanceof Controller) {
-      this.controller = (Controller) getActivity();
-    } else if (getParentFragment() instanceof Controller) {
-      this.controller = (Controller) getParentFragment();
+    if (controller == null) {
+      if (getActivity() instanceof Controller) {
+        this.controller = (Controller) getActivity();
+      } else if (getParentFragment() instanceof Controller) {
+        this.controller = (Controller) getParentFragment();
+      }
     }
 
     if (controller == null) {
@@ -409,6 +414,18 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     View                   galleryButton = requireView().findViewById(R.id.camera_gallery_button);
     View                   countButton   = requireView().findViewById(R.id.camera_review_button);
     CameraXFlashToggleView flashButton   = requireView().findViewById(R.id.camera_flash_button);
+    View                   gridButton    = requireView().findViewById(R.id.camera_grid_button);
+
+    View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
+    gridOverlay.setVisibility(View.GONE);
+
+    gridButton.setOnClickListener(v -> {
+        if (gridOverlay.getVisibility() == View.VISIBLE) {
+            gridOverlay.setVisibility(View.GONE);
+        } else {
+            gridOverlay.setVisibility(View.VISIBLE);
+        }
+    });
 
     initializeViewFinderAndControlsPositioning();
 
@@ -421,13 +438,14 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
 
     final ListenableFuture<Void> cameraInitFuture = lifecycleCameraController.getInitializationFuture();
       // Timer setup
-      View         timerButton    = requireView().findViewById(R.id.camera_timer_button);
-      LinearLayout timerOptions   = requireView().findViewById(R.id.camera_timer_options);
-      TextView     timerOff       = requireView().findViewById(R.id.camera_timer_off);
-      TextView     timer3s        = requireView().findViewById(R.id.camera_timer_3s);
-      TextView     timer5s        = requireView().findViewById(R.id.camera_timer_5s);
-      TextView     timer10s       = requireView().findViewById(R.id.camera_timer_10s);
-      TextView     countdown  = requireView().findViewById(R.id.camera_timer_countdown);
+      View         view           = requireView();
+      View         timerButton    = view.findViewById(R.id.camera_timer_button);
+      LinearLayout timerOptions   = view.findViewById(R.id.camera_timer_options);
+      TextView     timerOff       = view.findViewById(R.id.camera_timer_off);
+      TextView     timer3s        = view.findViewById(R.id.camera_timer_3s);
+      TextView     timer5s        = view.findViewById(R.id.camera_timer_5s);
+      TextView     timer10s       = view.findViewById(R.id.camera_timer_10s);
+      TextView     countdown      = view.findViewById(R.id.camera_timer_countdown);
 
       timerButton.setOnClickListener(v -> {
           timerOptions.setVisibility(
@@ -493,9 +511,10 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
         if (controller.getMaxVideoDuration() > 0) {
           maxDuration = controller.getMaxVideoDuration();
         }
+        // 67
 
         Log.d(TAG, "Max duration: " + maxDuration + " sec");
-
+// Testing
         captureButton.setVideoCaptureListener(new CameraXVideoCaptureHelper(
             this,
             captureButton,
@@ -719,5 +738,10 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     public boolean isFlashEnabled() {
       return cameraController.getImageCaptureFlashMode() == ImageCapture.FLASH_MODE_ON;
     }
+  }
+
+  @VisibleForTesting
+  void setController(@NonNull Controller controller) {
+    this.controller = controller;
   }
 }

@@ -23,7 +23,10 @@ import org.signal.registration.NetworkController.RegisterAccountError
 import org.signal.registration.NetworkController.RegisterAccountResponse
 import org.signal.registration.NetworkController.RegistrationLockResponse
 import org.signal.registration.NetworkController.RegistrationNetworkResult
-import org.signal.registration.NetworkController.RegistrationNetworkResult.*
+import org.signal.registration.NetworkController.RegistrationNetworkResult.ApplicationError
+import org.signal.registration.NetworkController.RegistrationNetworkResult.Failure
+import org.signal.registration.NetworkController.RegistrationNetworkResult.NetworkError
+import org.signal.registration.NetworkController.RegistrationNetworkResult.Success
 import org.signal.registration.NetworkController.RequestVerificationCodeError
 import org.signal.registration.NetworkController.SessionMetadata
 import org.signal.registration.NetworkController.SubmitVerificationCodeError

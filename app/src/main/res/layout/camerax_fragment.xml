@@ -23,6 +23,14 @@
             android:layout_height="match_parent"
             android:layout_gravity="top"
             app:implementationMode="compatible" />
+
+        <org.thoughtcrime.securesms.mediasend.camerax.CameraGridView
+            android:id="@+id/camera_grid_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+
         <ImageView
             android:id="@+id/camerax_focus_indicator"
             android:layout_width="60dp"
@@ -31,6 +39,8 @@
             android:scaleType="fitCenter"
             android:visibility="gone"/>
     </com.google.android.material.card.MaterialCardView>
+
+
 
     <FrameLayout
         android:id="@+id/camerax_controls_container"

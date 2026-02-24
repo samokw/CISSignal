@@ -209,10 +209,9 @@ class ConversationViewModel(
 
   private val internalPinnedMessages = MutableStateFlow<List<ConversationMessage>>(emptyList())
   val pinnedMessages: StateFlow<List<ConversationMessage>> = internalPinnedMessages
-  
+
   private val internalTranscriptions = MutableStateFlow<Map<Long, String>>(emptyMap())
   val transcriptions: StateFlow<Map<Long, String>> = internalTranscriptions
-
 
   init {
     disposables += recipient

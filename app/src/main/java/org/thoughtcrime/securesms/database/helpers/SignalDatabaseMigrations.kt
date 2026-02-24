@@ -362,13 +362,10 @@ object SignalDatabaseMigrations {
         throw ftsException
       }
 
-
       Log.i(TAG, "Successfully completed migration for version $version in ${System.currentTimeMillis() - startTime} ms")
     }
 
     db.setForeignKeyConstraintsEnabled(initialForeignKeyState)
-
-
   }
 
   @JvmStatic
