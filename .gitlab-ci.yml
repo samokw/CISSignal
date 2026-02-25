@@ -81,6 +81,6 @@ debugTests:
       junit:
         - app/build/test-results/testPlayProdDebugUnitTest/*.xml
       coverage_report:
-        coverage_format: cobertura
+        coverage_format: jacoco
         path: app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
   coverage: '/Total.*?([0-9]{1,3})%/'
