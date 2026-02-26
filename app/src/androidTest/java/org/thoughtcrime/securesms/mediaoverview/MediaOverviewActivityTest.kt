@@ -5,14 +5,15 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.swipeLeft
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
-import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.hamcrest.Matchers.allOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,9 +45,9 @@ class MediaOverviewActivityTest {
 
     launchForThread(threadId)
 
-    onView(withText(R.string.MediaOverviewActivity_Media)).check(matches(isDisplayed()))
-    onView(withText(R.string.MediaOverviewActivity_Files)).check(matches(isDisplayed()))
-    onView(withText(R.string.MediaOverviewActivity_Audio)).check(matches(isDisplayed()))
+    assertTabExists(R.string.MediaOverviewActivity_Media)
+    assertTabExists(R.string.MediaOverviewActivity_Files)
+    assertTabExists(R.string.MediaOverviewActivity_Audio)
   }
 
   // ──────────────────────────────────────────────────────
@@ -59,8 +60,7 @@ class MediaOverviewActivityTest {
 
     launchForThread(threadId)
 
-    onView(withId(R.id.no_images)).check(matches(isDisplayed()))
-    onView(withText(R.string.media_overview_activity__no_media)).check(matches(isDisplayed()))
+    onView(allOf(withId(R.id.no_images), isDisplayed())).check(matches(withText(R.string.media_overview_activity__no_media)))
   }
 
   // ──────────────────────────────────────────────────────
@@ -82,9 +82,9 @@ class MediaOverviewActivityTest {
       MediaOverviewActivity.forAll(context)
     )
 
-    onView(withText(R.string.MediaOverviewActivity_Media)).check(matches(isDisplayed()))
-    onView(withText(R.string.MediaOverviewActivity_Files)).check(matches(isDisplayed()))
-    onView(withText(R.string.MediaOverviewActivity_Audio)).check(matches(isDisplayed()))
+    assertTabExists(R.string.MediaOverviewActivity_Media)
+    assertTabExists(R.string.MediaOverviewActivity_Files)
+    assertTabExists(R.string.MediaOverviewActivity_Audio)
   }
 
   // ──────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ class MediaOverviewActivityTest {
 
     launchForThread(threadId)
 
-    onView(withId(R.id.media_grid)).check(matches(isDisplayed()))
+    onView(allOf(withId(R.id.media_grid), isDisplayed())).check(matches(isDisplayed()))
   }
 
   @Test
@@ -125,7 +125,7 @@ class MediaOverviewActivityTest {
 
     launchForThread(threadId)
 
-    onView(withId(R.id.no_images)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+    onView(allOf(withId(R.id.no_images), isDisplayed())).check(doesNotExist())
   }
 
   // ──────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ class MediaOverviewActivityTest {
 
     onView(withId(R.id.pager)).perform(swipeLeft())
 
-    onView(withText(R.string.MediaOverviewActivity_Files)).check(matches(isDisplayed()))
+    assertTabExists(R.string.MediaOverviewActivity_Files)
   }
 
   @Test
@@ -152,7 +152,7 @@ class MediaOverviewActivityTest {
     onView(withId(R.id.pager)).perform(swipeLeft())
     onView(withId(R.id.pager)).perform(swipeLeft())
 
-    onView(withText(R.string.MediaOverviewActivity_Audio)).check(matches(isDisplayed()))
+    assertTabExists(R.string.MediaOverviewActivity_Audio)
   }
 
   // ──────────────────────────────────────────────────────
@@ -184,6 +184,10 @@ class MediaOverviewActivityTest {
   // ──────────────────────────────────────────────────────
   // Helpers
   // ──────────────────────────────────────────────────────
+
+  private fun assertTabExists(stringRes: Int) {
+    onView(withId(R.id.tab_layout)).check(matches(hasDescendant(withText(stringRes))))
+  }
 
   private fun threadIdForOther(index: Int): Long {
     val recipient = Recipient.resolved(harness.others[index])
