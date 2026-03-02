@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.sharing.v2.ShareActivity
 
 /**
  * Fragment for displaying the list of scheduled events.
@@ -97,13 +98,14 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   }
 
   private fun showEventOptionsDialog(event: Event) {
-    val options = arrayOf("Edit", "Delete")
+    val options = arrayOf("Edit", "Delete", "Share")
     com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
       .setTitle(event.title)
       .setItems(options) { _, which ->
         when (which) {
           0 -> showEditEventDialog(event)
           1 -> confirmDeleteEvent(event)
+          2 -> shareEvent(event)
         }
       }
       .show()
@@ -117,6 +119,10 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
       eventToEdit = event
     )
     dialog.show(childFragmentManager, CreateEventDialog.TAG)
+  }
+
+  private fun shareEvent(event: Event) {
+    startActivity(ShareActivity.sendSimpleText(requireContext(), event.toShareText()))
   }
 
   private fun confirmDeleteEvent(event: Event) {
