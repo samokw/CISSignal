@@ -47,6 +47,7 @@ assembleDebug:
 lintDebug:
   only:
     - push
+    - merge_requests
   interruptible: true
   stage: lint
   timeout: 2h
