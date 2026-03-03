@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import org.thoughtcrime.securesms.R;
+import org.thoughtcrime.securesms.util.ViewUtil;
 
 public class CameraGridView extends View {
 
@@ -31,8 +32,8 @@ public class CameraGridView extends View {
     private void init() {
         gridPaint = new Paint();
         gridPaint.setColor(ContextCompat.getColor(getContext(), R.color.white));
-        gridPaint.setAlpha(128); // 50% transparency
-        gridPaint.setStrokeWidth(3f);
+        gridPaint.setAlpha(179); // 70% opacity for better visibility
+        gridPaint.setStrokeWidth(ViewUtil.dpToPx(getContext(), 2)); // 2dp for visibility across densities
         gridPaint.setStyle(Paint.Style.STROKE);
     }
 
