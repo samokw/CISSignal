@@ -55,6 +55,7 @@ lintDebug:
     - self-hosted
   script:
     - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain
+    - du -sh app/build/reports/lint-results-playProdDebug.html app/build/reports/ktlint/
   artifacts:
     when: always
     paths:
