@@ -9,6 +9,8 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.text.Spannable
+import android.view.ViewStub
+import android.widget.TextView
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
@@ -46,6 +48,8 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientId
+import org.thoughtcrime.securesms.eventschedule.isEventMessage
+import org.thoughtcrime.securesms.eventschedule.parseEventMessage
 import org.thoughtcrime.securesms.util.InterceptableLongClickCopyLinkSpan
 import org.thoughtcrime.securesms.util.LongClickMovementMethod
 import org.thoughtcrime.securesms.util.PlaceholderURLSpan
@@ -107,6 +111,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
   private var reactionMeasureListener: ReactionMeasureListener = ReactionMeasureListener()
   private var formattedDate: FormattedDate? = null
+  private var eventCardStub: ViewStub? = null
+  private var eventCardView: View? = null
 
   private val bodyBubbleDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
   private val footerDrawable = ChatColorsDrawable(conversationContext::getChatColorsData)
@@ -192,6 +198,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       }
     }
     binding.footerDate.setOnLongClickListener(passthroughClickListener)
+
+    eventCardStub = binding.bodyWrapper.findViewById(R.id.event_card_stub)
   }
 
   override fun invalidateChatColorsDrawable(coordinateRoot: ViewGroup) {
@@ -406,12 +414,55 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     return if (isMms) -id else id
   }
 
+  private fun showEventCard(eventText: String) {
+    if (eventCardStub == null) return
+    if (eventCardView == null) {
+      eventCardView = eventCardStub!!.inflate()
+    }
+    eventCardView!!.visibility = View.VISIBLE
+
+    val data = eventText.parseEventMessage() ?: return
+    val isOutgoing = conversationMessage.messageRecord.isOutgoing
+    val titleColor = ContextCompat.getColor(context, if (isOutgoing)
+      R.color.conversation_item_sent_text_primary_color else R.color.signal_text_primary)
+    val subtitleColor = ContextCompat.getColor(context, if (isOutgoing)
+      R.color.conversation_item_sent_text_secondary_color else R.color.signal_text_secondary)
+
+    eventCardView!!.findViewById<TextView>(R.id.event_card_title).apply {
+      text = data.title
+      setTextColor(titleColor)
+    }
+    eventCardView!!.findViewById<TextView>(R.id.event_card_datetime).apply {
+      text = "${data.date}  ·  ${data.time}"
+      setTextColor(subtitleColor)
+    }
+    eventCardView!!.findViewById<TextView>(R.id.event_card_location).apply {
+      if (data.location.isNotEmpty()) {
+        text = data.location
+        setTextColor(subtitleColor)
+        visibility = View.VISIBLE
+      } else {
+        visibility = View.GONE
+      }
+    }
+  }
+
   private fun presentBody() {
-    binding.body.setTextColor(themeDelegate.getBodyTextColor(conversationMessage))
-    binding.body.setLinkTextColor(themeDelegate.getBodyTextColor(conversationMessage))
+    eventCardView?.visibility = View.GONE
 
     val record = conversationMessage.messageRecord
     var styledText: Spannable = conversationMessage.getDisplayBody(context)
+
+    if (styledText.toString().isEventMessage()) {
+      showEventCard(styledText.toString())
+      binding.body.text = ""
+      binding.body.visibility = View.GONE
+      return
+    }
+
+    binding.body.setTextColor(themeDelegate.getBodyTextColor(conversationMessage))
+    binding.body.setLinkTextColor(themeDelegate.getBodyTextColor(conversationMessage))
+
     if (conversationContext.isMessageRequestAccepted) {
       linkifyMessageBody(styledText)
     }

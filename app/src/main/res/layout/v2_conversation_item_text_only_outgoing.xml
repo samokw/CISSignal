@@ -45,6 +45,12 @@
         app:layout_goneMarginEnd="16dp"
         tools:background="@color/black">
 
+        <ViewStub
+            android:id="@+id/event_card_stub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout="@layout/conversation_item_event_card" />
+
         <org.thoughtcrime.securesms.components.emoji.EmojiTextView
             android:id="@+id/conversation_item_body"
             android:layout_width="wrap_content"

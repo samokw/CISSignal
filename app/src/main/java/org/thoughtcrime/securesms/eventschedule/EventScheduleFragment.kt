@@ -18,7 +18,6 @@ import kotlinx.coroutines.withContext
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.sharing.v2.ShareActivity
 
 /**
  * Fragment for displaying the list of scheduled events.
@@ -122,7 +121,7 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   }
 
   private fun shareEvent(event: Event) {
-    startActivity(ShareActivity.sendSimpleText(requireContext(), event.toShareText()))
+    startActivity(EventShareActivity.createIntent(requireContext(), event.toShareText()))
   }
 
   private fun confirmDeleteEvent(event: Event) {
