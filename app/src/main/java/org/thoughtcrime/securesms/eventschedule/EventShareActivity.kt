@@ -4,12 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragmentArgs
 import org.thoughtcrime.securesms.sharing.MultiShareArgs
-import androidx.core.content.ContextCompat
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 
 class EventShareActivity : PassphraseRequiredActivity(), MultiselectForwardFragment.Callback {
@@ -19,8 +19,10 @@ class EventShareActivity : PassphraseRequiredActivity(), MultiselectForwardFragm
   companion object {
     private const val EXTRA_TEXT = "event_text"
 
-    fun createIntent(context: Context, eventText: String): Intent =
-      Intent(context, EventShareActivity::class.java).putExtra(EXTRA_TEXT, eventText)
+    fun createIntent(context: Context, eventText: String): Intent = Intent(
+      context,
+      EventShareActivity::class.java
+    ).putExtra(EXTRA_TEXT, eventText)
   }
 
   override fun onPreCreate() {

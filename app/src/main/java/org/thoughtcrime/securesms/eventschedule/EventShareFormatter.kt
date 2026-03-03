@@ -4,10 +4,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private const val EVENT_PREFIX       = "Title: "
-private const val DATE_PREFIX        = "Date: "
-private const val TIME_PREFIX        = "Time: "
-private const val LOCATION_PREFIX    = "Location: "
+private const val EVENT_PREFIX = "Title: "
+private const val DATE_PREFIX = "Date: "
+private const val TIME_PREFIX = "Time: "
+private const val LOCATION_PREFIX = "Location: "
 private const val DESCRIPTION_PREFIX = "Description "
 
 internal fun Event.toShareText(): String {
@@ -47,10 +47,10 @@ fun String.parseEventMessage(): SharedEventData? {
   var description = ""
   for (line in lines()) {
     when {
-      line.startsWith(EVENT_PREFIX)       -> title       = line.removePrefix(EVENT_PREFIX)
-      line.startsWith(DATE_PREFIX)        -> date        = line.removePrefix(DATE_PREFIX)
-      line.startsWith(TIME_PREFIX)        -> time        = line.removePrefix(TIME_PREFIX)
-      line.startsWith(LOCATION_PREFIX)    -> location    = line.removePrefix(LOCATION_PREFIX)
+      line.startsWith(EVENT_PREFIX) -> title = line.removePrefix(EVENT_PREFIX)
+      line.startsWith(DATE_PREFIX) -> date = line.removePrefix(DATE_PREFIX)
+      line.startsWith(TIME_PREFIX) -> time = line.removePrefix(TIME_PREFIX)
+      line.startsWith(LOCATION_PREFIX) -> location = line.removePrefix(LOCATION_PREFIX)
       line.startsWith(DESCRIPTION_PREFIX) -> description = line.removePrefix(DESCRIPTION_PREFIX)
     }
   }

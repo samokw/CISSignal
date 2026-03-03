@@ -9,8 +9,6 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.text.Spannable
-import android.view.ViewStub
-import android.widget.TextView
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
@@ -24,6 +22,8 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewStub
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
@@ -45,11 +45,11 @@ import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElemen
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
+import org.thoughtcrime.securesms.eventschedule.isEventMessage
+import org.thoughtcrime.securesms.eventschedule.parseEventMessage
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientId
-import org.thoughtcrime.securesms.eventschedule.isEventMessage
-import org.thoughtcrime.securesms.eventschedule.parseEventMessage
 import org.thoughtcrime.securesms.util.InterceptableLongClickCopyLinkSpan
 import org.thoughtcrime.securesms.util.LongClickMovementMethod
 import org.thoughtcrime.securesms.util.PlaceholderURLSpan
@@ -423,10 +423,22 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
     val data = eventText.parseEventMessage() ?: return
     val isOutgoing = conversationMessage.messageRecord.isOutgoing
-    val titleColor = ContextCompat.getColor(context, if (isOutgoing)
-      R.color.conversation_item_sent_text_primary_color else R.color.signal_text_primary)
-    val subtitleColor = ContextCompat.getColor(context, if (isOutgoing)
-      R.color.conversation_item_sent_text_secondary_color else R.color.signal_text_secondary)
+    val titleColor = ContextCompat.getColor(
+      context,
+      if (isOutgoing) {
+        R.color.conversation_item_sent_text_primary_color
+      } else {
+        R.color.signal_text_primary
+      }
+    )
+    val subtitleColor = ContextCompat.getColor(
+      context,
+      if (isOutgoing) {
+        R.color.conversation_item_sent_text_secondary_color
+      } else {
+        R.color.signal_text_secondary
+      }
+    )
 
     eventCardView!!.findViewById<TextView>(R.id.event_card_title).apply {
       text = data.title
