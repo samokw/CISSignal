@@ -108,8 +108,8 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
   private TextView                         missingPermissionsText;
   private MaterialButton                   allowAccessButton;
 
-  private TimerCaptureCoordinator timerCoordinator;
-  private GridToggleState gridState;
+  private CameraTimer cameraTimer;
+  private CameraGrid cameraGrid;
 
   private CameraButtonView captureButton;
   private View flipButton;
@@ -404,12 +404,12 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     View                   gridButton    = requireView().findViewById(R.id.camera_grid_button);
 
     View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
-    gridState = new GridToggleState(false, null);
-    gridOverlay.setVisibility(gridState.isEnabled() ? View.VISIBLE : View.GONE);
+    cameraGrid = new CameraGrid(false, null);
+    gridOverlay.setVisibility(cameraGrid.isEnabled() ? View.VISIBLE : View.GONE);
 
     gridButton.setOnClickListener(v -> {
-        gridState.toggle();
-        gridOverlay.setVisibility(gridState.isEnabled() ? View.VISIBLE : View.GONE);
+        cameraGrid.toggle();
+        gridOverlay.setVisibility(cameraGrid.isEnabled() ? View.VISIBLE : View.GONE);
     });
 
     initializeViewFinderAndControlsPositioning();
@@ -424,7 +424,7 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     final ListenableFuture<Void> cameraInitFuture = lifecycleCameraController.getInitializationFuture();
     TextView countdown = requireView().findViewById(R.id.camera_timer_countdown);
 
-    timerCoordinator = new TimerCaptureCoordinator(0, new TimerCaptureCoordinator.Listener() {
+    cameraTimer = new CameraTimer(0, new CameraTimer.Listener() {
       @Override
       public void onCountdownStarted() {
         countdown.setVisibility(View.VISIBLE);
@@ -469,19 +469,19 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
 
     timerButton.setOnClickListener(v -> timerOptions.setVisibility(timerOptions.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
     timerOff.setOnClickListener(v -> {
-      timerCoordinator.setTimerSeconds(0);
+      cameraTimer.setTimerSeconds(0);
       timerOptions.setVisibility(View.GONE);
     });
     timer3s.setOnClickListener(v -> {
-      timerCoordinator.setTimerSeconds(3);
+      cameraTimer.setTimerSeconds(3);
       timerOptions.setVisibility(View.GONE);
     });
     timer5s.setOnClickListener(v -> {
-      timerCoordinator.setTimerSeconds(5);
+      cameraTimer.setTimerSeconds(5);
       timerOptions.setVisibility(View.GONE);
     });
     timer10s.setOnClickListener(v -> {
-      timerCoordinator.setTimerSeconds(10);
+      cameraTimer.setTimerSeconds(10);
       timerOptions.setVisibility(View.GONE);
     });
 
@@ -490,7 +490,7 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
         captureButton.setEnabled(false);
         flipButton.setEnabled(false);
         flashButton.setEnabled(false);
-        if (!timerCoordinator.onShutterPressed()) {
+        if (!cameraTimer.onShutterPressed()) {
           // Countdown started, controls will be re-enabled after capture
         } else {
           onCaptureClicked();
