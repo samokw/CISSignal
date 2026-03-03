@@ -605,7 +605,7 @@ dependencies {
   }
   implementation(libs.android.tooltips) {
     exclude(group = "com.android.support", module = "appcompat-v7")
-  } 
+  }
   implementation(libs.stream)
   implementation(libs.lottie)
   implementation(libs.lottie.compose)
@@ -672,6 +672,7 @@ dependencies {
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(testLibs.androidx.test.ext.junit)
+  androidTestImplementation(testLibs.androidx.test.rules)
   androidTestImplementation(testLibs.espresso.core)
   androidTestImplementation(testLibs.androidx.test.core)
   androidTestImplementation(testLibs.androidx.test.core.ktx)
