@@ -47,6 +47,7 @@ assembleDebug:
 lintDebug:
   only:
     - push
+    - merge_requests
   interruptible: true
   stage: lint
   timeout: 2h
@@ -60,7 +61,7 @@ lintDebug:
     when: always
     paths:
       - app/build/reports/lint-results-playProdDebug.html
-      - app/build/reports/ktlint/
+      # - app/build/reports/ktlint/
 
 debugTests:
   only:
