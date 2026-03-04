@@ -724,7 +724,11 @@ tasks.register<JacocoReport>("jacocoTestReport") {
   )
 
   classDirectories.setFrom(
-    fileTree("build/tmp/kotlin-classes/playProdDebug") {
+    fileTree(layout.buildDirectory.get().asFile) {
+      include(
+        "tmp/kotlin-classes/playProdDebug/**/*.class",
+        "intermediates/javac/playProdDebug/compilePlayProdDebugJavaWithJavac/classes/**/*.class"
+      )
       exclude(
         "**/R.class",
         "**/R\$*.class",
