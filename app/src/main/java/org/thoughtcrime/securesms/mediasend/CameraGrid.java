@@ -20,6 +20,7 @@ public final class CameraGrid {
         return enabled;
     }
 
+    // Toggles the grid state
     public void toggle() {
         setEnabled(!enabled);
     }

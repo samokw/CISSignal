@@ -403,10 +403,12 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     this.flashButton   = requireView().findViewById(R.id.camera_flash_button);
     View                   gridButton    = requireView().findViewById(R.id.camera_grid_button);
 
+    // Initialize the grid overlay state and make it visible on the ui side.
     View gridOverlay = requireView().findViewById(R.id.camera_grid_overlay);
     cameraGrid = new CameraGrid(false, null);
     gridOverlay.setVisibility(cameraGrid.isEnabled() ? View.VISIBLE : View.GONE);
 
+    // Toggle the grid overlay when the grid button is pressed.
     gridButton.setOnClickListener(v -> {
         cameraGrid.toggle();
         gridOverlay.setVisibility(cameraGrid.isEnabled() ? View.VISIBLE : View.GONE);
@@ -424,6 +426,8 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
     final ListenableFuture<Void> cameraInitFuture = lifecycleCameraController.getInitializationFuture();
     TextView countdown = requireView().findViewById(R.id.camera_timer_countdown);
 
+    // Configure the camera timer
+      // The listener updates the countdown UI and triggers the capture once the timer finishes.
     cameraTimer = new CameraTimer(0, new CameraTimer.Listener() {
       @Override
       public void onCountdownStarted() {
@@ -460,6 +464,7 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
       return () -> cancelled[0] = true;
     });
 
+    // Timer selection controls for choosing 0s, 3s, 5s, or 10s.
     View timerButton = requireView().findViewById(R.id.camera_timer_button);
     LinearLayout timerOptions = requireView().findViewById(R.id.camera_timer_options);
     TextView timerOff = requireView().findViewById(R.id.camera_timer_off);
@@ -490,7 +495,7 @@ public class CameraXFragment extends LoggingFragment implements CameraFragment {
         captureButton.setEnabled(false);
         flipButton.setEnabled(false);
         flashButton.setEnabled(false);
-        if (!cameraTimer.onShutterPressed()) {
+        if (!cameraTimer.onShutterPressed()) { // If a timer is set, start the countdown. Otherwise, capture immediately.
           // Countdown started, controls will be re-enabled after capture
         } else {
           onCaptureClicked();

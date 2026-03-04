@@ -23,23 +23,26 @@ public final class CameraTimer {
         void onCountdownCancelled();
     }
 
+    // Only allow timer values supported by the camera UI (3s, 5s, 10s)
     private static final Set<Integer> ALLOWED_TIMER_SECONDS = new HashSet<>(Arrays.asList(0, 3, 5, 10));
-    private static final long         INTERVAL_MS           = 1000;
+
+    // 1 second between ticks
+    private static final long INTERVAL_MS = 1000;
 
     private final Listener  listener;
     private final Scheduler scheduler;
 
-    private int         timerSeconds;
+    private int timerSeconds;
     private Cancellable activeCountdown;
-    private int         secondsRemaining;
+    private int secondsRemaining;
 
     public CameraTimer(int initialTimerSeconds, @NonNull Listener listener, @NonNull Scheduler scheduler) {
         if (!ALLOWED_TIMER_SECONDS.contains(initialTimerSeconds)) {
             throw new IllegalArgumentException("Invalid timer value: " + initialTimerSeconds);
         }
         this.timerSeconds = initialTimerSeconds;
-        this.listener     = listener;
-        this.scheduler    = scheduler;
+        this.listener = listener;
+        this.scheduler = scheduler;
     }
 
     public void setTimerSeconds(int seconds) {
@@ -57,6 +60,7 @@ public final class CameraTimer {
         return activeCountdown != null;
     }
 
+    // Cancels the active countdown (if one exists) and notifies the listener
     public void cancel() {
         if (activeCountdown != null) {
             activeCountdown.cancel();
@@ -65,6 +69,8 @@ public final class CameraTimer {
         }
     }
 
+    // Called when the shutter is pressed.
+    // Returns true for immediate capture or false if a countdown starts.
     public boolean onShutterPressed() {
         cancel();
 
@@ -80,6 +86,7 @@ public final class CameraTimer {
         return false;
     }
 
+    // Runs once per second to update the countdown and finish when it reaches zero.
     private void tick() {
         if (secondsRemaining > 0) {
             listener.onCountdownTick(secondsRemaining);

@@ -34,6 +34,7 @@ public class CameraTimerTest {
         scheduler = new FakeScheduler();
     }
 
+    // TEST 1: Timer set to 0 should capture picture immediately with no countdown.
     @Test
     public void shutterZeroCapturesImmediately() {
         subject = new CameraTimer(0, listener, scheduler);
@@ -48,6 +49,7 @@ public class CameraTimerTest {
         verify(listener, never()).onCountdownCancelled();
     }
 
+    // TEST 2: A non-zero timer should start a countdown instead of capturing immediately.
     @Test
     public void shutterWithTimerStartsCountdown() {
         subject = new CameraTimer(3, listener, scheduler);
@@ -60,6 +62,7 @@ public class CameraTimerTest {
         verify(listener, never()).onCountdownFinished();
     }
 
+    // TEST 3: Verify countdown shows number changes (3,2,1) and then finishes.
     @Test
     public void countdownTicksThenFinishes() {
         subject = new CameraTimer(3, listener, scheduler);
@@ -79,24 +82,27 @@ public class CameraTimerTest {
         assertFalse(subject.isRunning());
     }
 
+    // TEST 4: Pressing the shutter again should cancel the existing countdown and start a new one.
     @Test
     public void shutterPressedTwiceCancelsPreviousCountdown() {
         subject = new CameraTimer(5, listener, scheduler);
 
-        subject.onShutterPressed();     // starts countdown (5)
+        subject.onShutterPressed();     // starts countdown (5s)
         subject.setTimerSeconds(3);
-        subject.onShutterPressed();     // cancels previous, starts new (3)
+        subject.onShutterPressed();     // cancels previous, starts new (3s)
 
         verify(listener, times(1)).onCountdownCancelled();
         verify(listener, times(2)).onCountdownStarted();
         assertTrue(subject.isRunning());
     }
 
+    // TEST 5: Should reject unsupported timer values.
     @Test(expected = IllegalArgumentException.class)
     public void constructorRejectsInvalidTimer() {
         new CameraTimer(7, listener, scheduler);
     }
 
+    // FakeScheduler used to manually trigger timer ticks during tests.
     private static class FakeScheduler implements CameraTimer.Scheduler {
         private Runnable runnable;
 
