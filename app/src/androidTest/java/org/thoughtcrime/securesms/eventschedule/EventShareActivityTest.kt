@@ -45,7 +45,6 @@ class EventShareActivityTest {
     )
 
     val scenario = ActivityScenario.launch<EventShareActivity>(intent)
-    
     assertTrue(scenario.state == Lifecycle.State.DESTROYED)
 
     scenario.close()
