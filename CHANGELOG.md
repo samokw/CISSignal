@@ -6,26 +6,72 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [v2.0.0] - 2026-03-05
+
+### Added
+
+#### Event Scheduling
+
+- Added an Events page and icon, then integrated the event experience into the app navigation with `EventScheduleFragment`.
+- Added event persistence with database table and migration support for event records.
+- Added create/read/update/delete support for events, including adapter/layout resources and list rendering.
+
+#### Camera Grid and Timer
+
+- Added a camera grid overlay feature in the media send flow.
+- Added base timer capture functionality and follow-up timer behavior improvements.
+
+#### Event Sharing
+
+- Added event sharing in chat flow, including dedicated activity/object handling and UI-level integration improvements.
+
+### Changed
+
+- Improved timer implementation quality by cleaning up setup logic and replacing countdown magic numbers with clearer constants.
+- Refined event and event-sharing code comments and naming for better readability.
+- Updated coverage report wiring to include additional class output locations used in this project build.
+
+### Fixed
+
+- Reverted accidental no-op commit (`"67"`) from the mainline by applying an explicit revert commit.
+- Resolved multiple lint/style regressions (imports, trailing spaces, formatting) across feature and test files.
+- Addressed several pipeline breakages introduced during CI/test iteration.
+
+### Tests
+
+- Added unit tests for camera grid and timer behavior.
+- Added unit tests for event page behavior.
+- Added unit tests for event sharing behavior.
+- Added Espresso/UI tests for timer and event-sharing user flows.
+- Added/updated broader UI test branch integration on main.
+
+### CI / Tooling
+
+- Added lint checks in merge request pipelines and strengthened lint enforcement.
+- Added and iterated on CI test coverage reporting pipeline steps (JaCoCo + artifacts) on self-hosted runners.
+- Updated build/test pipeline configuration for memory pressure issues by increasing Gradle/Kotlin daemon memory settings.
+- Tuned pipeline behavior (including failure-policy adjustments) while stabilizing test and lint stages.
+
+---
+
 ## [v1.0.0] - 2026-02-04
 
 ### Added
 
 #### Audio Transcription Feature
+
 - **Voice Message Transcription**: Users can now transcribe voice messages directly within the app
   - Added "Transcribe" option to the conversation message context menu for voice notes
   - Transcription text displays below the audio player in the conversation view
   - Transcriptions are stored in the database for quick access on subsequent views
-
 - **Vosk Speech Recognition Integration**: Implemented offline speech-to-text using [Vosk](https://alphacephei.com/vosk/)
   - Added Vosk model files for English speech recognition (`app/src/main/assets/vosk/`)
   - Created `VoskTranscribe.kt` - singleton class that manages the Vosk speech recognition model
   - Created `AudioToWavConverter.kt` - utility class to convert Signal's encrypted audio to WAV format for processing
   - Model is loaded lazily on first transcription request to optimize app startup time
-
 - **Database Updates**
   - Added new `transcription` column to the message database (`V300_AddTranscriptionColumn.kt`)
   - Migration support for existing databases prior to version 300
-
 - **UI Components**
   - Updated `audio_view.xml` layout to include space for transcription text below voice messages
   - Added transcription-related strings to `strings.xml`
