@@ -35,7 +35,7 @@ class EventShareActivityTest {
   private fun pause(ms: Long = 800) {
     if (DEBUG_PAUSE) Thread.sleep(ms)
   }
-  
+
   // TEST 1: If there is missing event text when activity launches, then the activity finishes
   @Test
   fun missingTextFinishes() {
