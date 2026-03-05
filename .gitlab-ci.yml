@@ -14,7 +14,7 @@ variables:
   ANDROID_COMPILE_SDK: "36"
   ANDROID_BUILD_TOOLS: "35.0.0"
   ANDROID_SDK_TOOLS: "9477386"
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseG1GC -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=4 -Dorg.gradle.parallel=true -Dkotlin.daemon.jvmargs=-Xmx4g"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx8g -XX:+UseG1GC -XX:MaxMetaspaceSize=2g -Dorg.gradle.workers.max=4 -Dorg.gradle.parallel=true -Dkotlin.daemon.jvmargs=-Xmx6g"
   ANDROID_HOME: "${PWD}/android-sdk-root"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -47,6 +47,7 @@ assembleDebug:
 lintDebug:
   only:
     - push
+    - merge_requests
   interruptible: true
   stage: lint
   timeout: 2h
@@ -55,11 +56,12 @@ lintDebug:
     - self-hosted
   script:
     - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain
+    - du -sh app/build/reports/lint-results-playProdDebug.html app/build/reports/ktlint/
   artifacts:
     when: always
     paths:
       - app/build/reports/lint-results-playProdDebug.html
-      - app/build/reports/ktlint/
+      # - app/build/reports/ktlint/
 
 debugTests:
   only:

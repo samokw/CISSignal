@@ -80,9 +80,11 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
         }
       } catch (e: Exception) {
         Log.e(TAG, "Failed to load events", e)
-        Toast.makeText(requireContext(), "Failed to load events: ${e.message}", Toast.LENGTH_LONG).show()
-        emptyStateText.isVisible = true
-        recyclerView.isVisible = false
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Failed to load events: ${e.message}", Toast.LENGTH_LONG).show()
+          emptyStateText.isVisible = true
+          recyclerView.isVisible = false
+        }
       }
     }
   }
@@ -136,11 +138,15 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
         withContext(Dispatchers.IO) {
           SignalDatabase.eventSchedule.deleteEvent(event.id)
         }
-        Toast.makeText(requireContext(), "Event deleted", Toast.LENGTH_SHORT).show()
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Event deleted", Toast.LENGTH_SHORT).show()
+        }
         loadEvents()
       } catch (e: Exception) {
         Log.e(TAG, "Failed to delete event", e)
-        Toast.makeText(requireContext(), "Failed to delete event: ${e.message}", Toast.LENGTH_LONG).show()
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Failed to delete event: ${e.message}", Toast.LENGTH_LONG).show()
+        }
       }
     }
   }
