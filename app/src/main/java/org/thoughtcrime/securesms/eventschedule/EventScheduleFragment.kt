@@ -99,13 +99,14 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   }
 
   private fun showEventOptionsDialog(event: Event) {
-    val options = arrayOf("Edit", "Delete")
+    val options = arrayOf("Edit", "Delete", "Share")
     com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
       .setTitle(event.title)
       .setItems(options) { _, which ->
         when (which) {
           0 -> showEditEventDialog(event)
           1 -> confirmDeleteEvent(event)
+          2 -> shareEvent(event)
         }
       }
       .show()
@@ -119,6 +120,10 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
       eventToEdit = event
     )
     dialog.show(childFragmentManager, CreateEventDialog.TAG)
+  }
+
+  private fun shareEvent(event: Event) {
+    startActivity(EventShareActivity.createIntent(requireContext(), event.toShareText()))
   }
 
   private fun confirmDeleteEvent(event: Event) {
