@@ -86,7 +86,7 @@
         android:id="@+id/views_and_replies_bar"
         android:layout_width="match_parent"
         android:layout_height="48sp"
-        android:background="?selectableItemBackground"
+        android:background="@android:color/holo_purple"
         android:gravity="center"
         android:textAppearance="@style/Signal.Text.Body"
         android:textColor="@color/signal_colorOnSurface"
