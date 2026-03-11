@@ -507,7 +507,6 @@ android {
 }
 
 dependencies {
-  
   lintChecks(project(":lintchecks"))
   ktlintRuleset(libs.ktlint.twitter.compose)
   coreLibraryDesugaring(libs.android.tools.desugar)
