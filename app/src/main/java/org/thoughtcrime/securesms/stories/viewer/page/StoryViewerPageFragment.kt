@@ -345,7 +345,12 @@ class StoryViewerPageFragment :
     }
 
     viewsAndReplies.setOnClickListener {
-      startReply()
+      val post = viewModel.getPost()
+      if (post != null && !post.sender.isSelf) {
+        showReactionBar()
+      } else {
+        startReply()
+      }
     }
 
     moreButton.setOnClickListener(this::displayMoreContextMenu)
