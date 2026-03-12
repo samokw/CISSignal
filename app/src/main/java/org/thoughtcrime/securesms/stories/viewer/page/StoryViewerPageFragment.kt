@@ -71,6 +71,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.mediapreview.MediaPreviewFragment
 import org.thoughtcrime.securesms.mediapreview.VideoControlsDelegate
 import org.thoughtcrime.securesms.permissions.Permissions
+import org.thoughtcrime.securesms.reactions.any.ReactWithAnyEmojiBottomSheetDialogFragment
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.ui.bottomsheet.RecipientBottomSheetDialogFragment
@@ -84,7 +85,9 @@ import org.thoughtcrime.securesms.stories.viewer.StoryViewerViewModel
 import org.thoughtcrime.securesms.stories.viewer.StoryVolumeViewModel
 import org.thoughtcrime.securesms.stories.viewer.info.StoryInfoBottomSheetDialogFragment
 import org.thoughtcrime.securesms.stories.viewer.post.StoryPostFragment
+import org.thoughtcrime.securesms.stories.viewer.reply.composer.StoryReactionBar
 import org.thoughtcrime.securesms.stories.viewer.reply.direct.StoryDirectReplyDialogFragment
+import org.thoughtcrime.securesms.stories.viewer.reply.direct.StoryDirectReplyRepository
 import org.thoughtcrime.securesms.stories.viewer.reply.group.StoryGroupReplyBottomSheetDialogFragment
 import org.thoughtcrime.securesms.stories.viewer.reply.reaction.OnReactionSentView
 import org.thoughtcrime.securesms.stories.viewer.reply.tabs.StoryViewsAndRepliesDialogFragment
@@ -115,7 +118,8 @@ class StoryViewerPageFragment :
   StorySlateView.Callback,
   StoryInfoBottomSheetDialogFragment.OnInfoSheetDismissedListener,
   SafetyNumberBottomSheet.Callbacks,
-  RecipientBottomSheetDialogFragment.Callback {
+  RecipientBottomSheetDialogFragment.Callback,
+  ReactWithAnyEmojiBottomSheetDialogFragment.Callback {
 
   private val storyVolumeViewModel: StoryVolumeViewModel by viewModels(ownerProducer = { requireActivity() })
 
@@ -130,6 +134,8 @@ class StoryViewerPageFragment :
   private lateinit var storyNormalBottomGradient: View
   private lateinit var storyCaptionBottomGradient: View
   private lateinit var addToGroupStoryButton: MaterialButton
+  private lateinit var storyReactionBar: StoryReactionBar
+  private lateinit var reactionAnimationView: OnReactionSentView
 
   private lateinit var callback: Callback
 
@@ -198,11 +204,12 @@ class StoryViewerPageFragment :
     val caption: EmojiTextView = view.findViewById(R.id.story_caption)
     val largeCaption: EmojiTextView = view.findViewById(R.id.story_large_caption)
     val largeCaptionOverlay: View = view.findViewById(R.id.story_large_caption_overlay)
-    val reactionAnimationView: OnReactionSentView = view.findViewById(R.id.on_reaction_sent_view)
+    reactionAnimationView = view.findViewById(R.id.on_reaction_sent_view)
     val storyGradientTop: View = view.findViewById(R.id.story_gradient_top)
     val storyGradientBottom: View = view.findViewById(R.id.story_bottom_gradient_container)
     val storyVolumeOverlayView: StoryVolumeOverlayView = view.findViewById(R.id.story_volume_overlay)
     val addToGroupStoryButtonWrapper: View = view.findViewById(R.id.add_wrapper)
+    storyReactionBar = view.findViewById(R.id.story_reaction_bar)
 
     largeCaption.bindGestureListener()
 
@@ -217,6 +224,21 @@ class StoryViewerPageFragment :
     sendingBarTextView = view.findViewById(R.id.sending_text_view)
     sendingBar = view.findViewById(R.id.sending_bar)
     addToGroupStoryButton = view.findViewById(R.id.add)
+
+    storyReactionBar.callback = object : StoryReactionBar.Callback {
+      override fun onTouchOutsideOfReactionBar() {
+        hideReactionBar()
+      }
+
+      override fun onReactionSelected(emoji: String) {
+        sendQuickReaction(emoji)
+      }
+
+      override fun onOpenReactionPicker() {
+        ReactWithAnyEmojiBottomSheetDialogFragment.createForStory()
+          .show(childFragmentManager, null)
+      }
+    }
 
     storySlate.callback = this
 
@@ -506,6 +528,12 @@ class StoryViewerPageFragment :
           showChrome()
         }
       }
+
+      if (state.isUserLongTouching && state.isSelectedPage) {
+        showReactionBar()
+      } else if (!state.isUserLongTouching || !state.isSelectedPage) {
+        hideReactionBar()
+      }
     }
 
     timeoutDisposable.bindTo(viewLifecycleOwner)
@@ -531,6 +559,50 @@ class StoryViewerPageFragment :
         reactionAnimationView.playForEmoji(listOf(emoji))
         viewModel.setIsDisplayingReactionAnimation(true)
       }
+    }
+  }
+
+  private fun canReactToCurrentStory(): Boolean {
+    val post = viewModel.getPost() ?: return false
+    return !post.sender.isSelf
+  }
+
+  private fun showReactionBar() {
+    if (!::storyReactionBar.isInitialized) return
+    if (storyReactionBar.visibility != View.VISIBLE && canReactToCurrentStory()) {
+      storyReactionBar.visibility = View.VISIBLE
+      storyReactionBar.alpha = 1f
+    }
+  }
+
+  private fun hideReactionBar() {
+    if (!::storyReactionBar.isInitialized) return
+    if (storyReactionBar.visibility == View.VISIBLE) {
+      storyReactionBar.visibility = View.GONE
+      storyReactionBar.alpha = 0f
+    }
+  }
+
+  private fun sendQuickReaction(emoji: String) {
+    if (!canReactToCurrentStory()) return
+
+    val post = viewModel.getPost() ?: return
+
+    lifecycleScope.launch {
+      lifecycleDisposable += StoryDirectReplyRepository(requireContext())
+        .send(
+          storyId = post.id,
+          groupDirectReplyRecipientId = null,
+          body = emoji,
+          bodyRangeList = null,
+          isReaction = true
+        )
+        .observeOn(AndroidSchedulers.mainThread())
+        .subscribe {
+          reactionAnimationView.playForEmoji(listOf(emoji))
+          viewModel.setIsDisplayingReactionAnimation(true)
+          hideReactionBar()
+        }
     }
   }
 
@@ -1502,6 +1574,12 @@ class StoryViewerPageFragment :
   }
 
   override fun onMessageClicked() = Unit
+
+  override fun onReactWithAnyEmojiDialogDismissed() = Unit
+
+  override fun onReactWithAnyEmojiSelected(emoji: String) {
+    sendQuickReaction(emoji)
+  }
 
   interface Callback {
     fun onGoToPreviousStory(recipientId: RecipientId)
