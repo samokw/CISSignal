@@ -43,14 +43,11 @@ assembleDebug:
   tags:
     - self-hosted
   script:
-    - ./gradlew assembleDebug --no-daemon -x lint -x test 2>&1 | tee ci/build.log
-  after_script:
-    - mkdir -p ci
-    - cp ci/build.log ci/build.log 2>/dev/null || true
+    - ./gradlew assembleDebug --no-daemon -x lint -x test 2>&1 | tee build.log
   artifacts:
     when: always
     paths:
-      - ci/build.log
+      - build.log
 
 lintDebug:
   only:
@@ -63,14 +60,14 @@ lintDebug:
   tags:
     - self-hosted
   script:
-    - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain 2>&1 | tee ci/lint.log
+    - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain 2>&1 | tee lint.log
     - du -sh app/build/reports/lint-results-playProdDebug.html app/build/reports/ktlint/
   artifacts:
     when: always
     paths:
       - app/build/reports/lint-results-playProdDebug.html
       # - app/build/reports/ktlint/
-      - ci/lint.log
+      - lint.log
 
 debugTests:
   only:
@@ -82,13 +79,13 @@ debugTests:
   tags:
     - self-hosted
   script:
-    - ./gradlew :Signal-Android:testPlayProdDebugUnitTest :Signal-Android:jacocoTestReport --continue --no-configuration-cache --no-daemon -Pci --console=plain 2>&1 | tee ci/test.log
+    - ./gradlew :Signal-Android:testPlayProdDebugUnitTest :Signal-Android:jacocoTestReport --continue --no-configuration-cache --no-daemon -Pci --console=plain 2>&1 | tee test.log
   artifacts:
     when: always
     paths:
       - app/build/reports/tests/testPlayProdDebugUnitTest/
       - app/build/reports/jacoco/jacocoTestReport/
-      - ci/test.log
+      - test.log
     reports:
       junit:
         - app/build/test-results/testPlayProdDebugUnitTest/*.xml
@@ -109,7 +106,7 @@ analyze_logs:
   script:
     - echo "Analyzing CI job logs..."
     - chmod +x analyze_logs.sh
-    - ./analyze_logs.sh ci/build.log || true
+    - ./analyze_logs.sh build.log || true
   artifacts:
     when: always
     paths:
