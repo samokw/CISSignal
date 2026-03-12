@@ -25,6 +25,7 @@ import android.view.ViewGroup
 import android.view.animation.Interpolator
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.app.ActivityCompat
@@ -78,6 +79,7 @@ import org.thoughtcrime.securesms.recipients.ui.bottomsheet.RecipientBottomSheet
 import org.thoughtcrime.securesms.safety.SafetyNumberBottomSheet
 import org.thoughtcrime.securesms.stories.StorySlateView
 import org.thoughtcrime.securesms.stories.StoryVolumeOverlayView
+import org.thoughtcrime.securesms.stories.viewer.reply.group.StoryGroupReplySender
 import org.thoughtcrime.securesms.stories.dialogs.StoryContextMenu
 import org.thoughtcrime.securesms.stories.dialogs.StoryDialogs
 import org.thoughtcrime.securesms.stories.viewer.AddToGroupStoryDelegate
@@ -533,11 +535,8 @@ class StoryViewerPageFragment :
           showChrome()
         }
       }
-
       if (state.isUserLongTouching && state.isSelectedPage) {
         showReactionBar()
-      } else if (!state.isUserLongTouching || !state.isSelectedPage) {
-        hideReactionBar()
       }
     }
 
@@ -569,22 +568,24 @@ class StoryViewerPageFragment :
 
   private fun canReactToCurrentStory(): Boolean {
     val post = viewModel.getPost() ?: return false
-    return !post.sender.isSelf
+    return !post.sender.isSelf && post.allowsReplies
   }
-
   private fun showReactionBar() {
     if (!::storyReactionBar.isInitialized) return
     if (storyReactionBar.visibility != View.VISIBLE && canReactToCurrentStory()) {
       storyReactionBar.visibility = View.VISIBLE
       storyReactionBar.alpha = 1f
+      storyReactionBar.reveal()
     }
   }
 
   private fun hideReactionBar() {
     if (!::storyReactionBar.isInitialized) return
     if (storyReactionBar.visibility == View.VISIBLE) {
-      storyReactionBar.visibility = View.GONE
-      storyReactionBar.alpha = 0f
+      storyReactionBar.hideWithAnimation {
+        storyReactionBar.visibility = View.GONE
+        storyReactionBar.alpha = 0f
+      }
     }
   }
 
@@ -594,20 +595,31 @@ class StoryViewerPageFragment :
     val post = viewModel.getPost() ?: return
 
     lifecycleScope.launch {
-      lifecycleDisposable += StoryDirectReplyRepository(requireContext())
-        .send(
-          storyId = post.id,
-          groupDirectReplyRecipientId = null,
-          body = emoji,
-          bodyRangeList = null,
-          isReaction = true
-        )
+      val completable = if (post.group != null) {
+        StoryGroupReplySender.sendReaction(requireContext(), post.id, emoji)
+      } else {
+        StoryDirectReplyRepository(requireContext())
+          .send(
+            storyId = post.id,
+            groupDirectReplyRecipientId = null,
+            body = emoji,
+            bodyRangeList = null,
+            isReaction = true
+          )
+      }
+
+      lifecycleDisposable += completable
         .observeOn(AndroidSchedulers.mainThread())
-        .subscribe {
-          reactionAnimationView.playForEmoji(listOf(emoji))
-          viewModel.setIsDisplayingReactionAnimation(true)
-          hideReactionBar()
-        }
+        .subscribe(
+          {
+            reactionAnimationView.playForEmoji(listOf(emoji))
+            viewModel.setIsDisplayingReactionAnimation(true)
+            hideReactionBar()
+          },
+          {
+            Toast.makeText(requireContext(), R.string.message_details_recipient__failed_to_send, Toast.LENGTH_SHORT).show()
+          }
+        )
     }
   }
 

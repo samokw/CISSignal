@@ -1,7 +1,10 @@
 package org.thoughtcrime.securesms.stories.viewer.reply.composer
 
+import android.animation.Animator
+import android.animation.AnimatorInflater
 import android.content.Context
 import android.util.AttributeSet
+import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiImageView
@@ -14,10 +17,12 @@ class StoryReactionBar @JvmOverloads constructor(
 
   var callback: Callback? = null
 
+  private val emojiViews: List<EmojiImageView>
+
   init {
     inflate(context, R.layout.stories_reaction_bar, this)
 
-    val emojiViews: List<EmojiImageView> = listOf(
+    emojiViews = listOf(
       findViewById(R.id.reaction_1),
       findViewById(R.id.reaction_2),
       findViewById(R.id.reaction_3),
@@ -37,12 +42,50 @@ class StoryReactionBar @JvmOverloads constructor(
           val emoji = SignalStore.emoji.getPreferredVariation(emojis[index])
           emojiImageView.setImageEmoji(emoji)
           emojiImageView.setOnClickListener { onEmojiSelected(emoji) }
+        } else {
+          emojiImageView.visibility = View.GONE
         }
       }
     }
 
     setOnClickListener {
       callback?.onTouchOutsideOfReactionBar()
+    }
+  }
+
+  fun reveal() {
+    emojiViews.forEachIndexed { index, view ->
+      if (view.visibility != View.VISIBLE) return@forEachIndexed
+
+      val animator = AnimatorInflater.loadAnimator(context, R.animator.reactions_scrubber_reveal)
+      animator.setTarget(view)
+      animator.startDelay = (index * resources.getInteger(R.integer.reaction_scrubber_reveal_offset)).toLong()
+      animator.start()
+    }
+  }
+
+  fun hideWithAnimation(onHidden: () -> Unit = {}) {
+    var remaining = emojiViews.count { it.visibility == View.VISIBLE }
+
+    if (remaining == 0) {
+      onHidden()
+      return
+    }
+
+    emojiViews.forEach { view ->
+      if (view.visibility != View.VISIBLE) return@forEach
+
+      val animator = AnimatorInflater.loadAnimator(context, R.animator.reactions_scrubber_hide)
+      animator.setTarget(view)
+      animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+        override fun onAnimationEnd(animation: Animator) {
+          remaining -= 1
+          if (remaining == 0) {
+            onHidden()
+          }
+        }
+      })
+      animator.start()
     }
   }
 
