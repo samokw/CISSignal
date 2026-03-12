@@ -734,9 +734,13 @@ tasks.register<JacocoReport>("jacocoTestReport") {
 
   classDirectories.setFrom(
     fileTree(layout.buildDirectory.get().asFile) {
+      // AGP runs transformPlayProdDebugClassesWithAsm before the test JVM, so the unit
+      // test classpath contains the ASM-transformed classes — not the raw Kotlin output
+      // in tmp/kotlin-classes/. Using the raw output causes "Execution data does not match"
+      // warnings and 0% coverage because the JaCoCo class IDs won't align with the .exec data.
       include(
-        "tmp/kotlin-classes/playProdDebug/**/*.class",
-        "intermediates/javac/playProdDebug/compilePlayProdDebugJavaWithJavac/classes/**/*.class"
+        "intermediates/classes/playProdDebug/transformPlayProdDebugClassesWithAsm/dirs/org/thoughtcrime/**/*.class",
+        "intermediates/classes/playProdDebug/transformPlayProdDebugClassesWithAsm/dirs/org/whispersystems/**/*.class"
       )
       exclude(
         "**/R.class",
