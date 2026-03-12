@@ -66,10 +66,12 @@ class StoryViewerPageReplyStateTest {
 
   @Test
   fun `Given replies enabled for non-self story, when state is resolved, then replyState is PRIVATE`() {
+    val nonSelfSender = mockk<Recipient>()
+    every { nonSelfSender.isSelf } returns false
     val storyPosts = listOf(
       createStoryPost(
         id = 1L,
-        sender = Recipient.UNKNOWN,
+        sender = nonSelfSender,
         group = null,
         allowsReplies = true
       )
