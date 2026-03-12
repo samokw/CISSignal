@@ -4,6 +4,7 @@ stages:
   - build
   - lint
   - test
+  - analyze
 
 cache:
   key: gradle-${CI_COMMIT_REF_NAME}
@@ -42,7 +43,14 @@ assembleDebug:
   tags:
     - self-hosted
   script:
-    - ./gradlew assembleDebug --no-daemon -x lint -x test
+    - ./gradlew assembleDebug --no-daemon -x lint -x test 2>&1 | tee ci/build.log
+  after_script:
+    - mkdir -p ci
+    - cp ci/build.log ci/build.log 2>/dev/null || true
+  artifacts:
+    when: always
+    paths:
+      - ci/build.log
 
 lintDebug:
   only:
@@ -55,13 +63,14 @@ lintDebug:
   tags:
     - self-hosted
   script:
-    - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain
+    - ./gradlew :Signal-Android:lintPlayProdDebug ktlintCheck --no-daemon --console=plain 2>&1 | tee ci/lint.log
     - du -sh app/build/reports/lint-results-playProdDebug.html app/build/reports/ktlint/
   artifacts:
     when: always
     paths:
       - app/build/reports/lint-results-playProdDebug.html
       # - app/build/reports/ktlint/
+      - ci/lint.log
 
 debugTests:
   only:
@@ -73,12 +82,13 @@ debugTests:
   tags:
     - self-hosted
   script:
-    - ./gradlew :Signal-Android:testPlayProdDebugUnitTest :Signal-Android:jacocoTestReport --continue --no-configuration-cache --no-daemon -Pci --console=plain
+    - ./gradlew :Signal-Android:testPlayProdDebugUnitTest :Signal-Android:jacocoTestReport --continue --no-configuration-cache --no-daemon -Pci --console=plain 2>&1 | tee ci/test.log
   artifacts:
     when: always
     paths:
       - app/build/reports/tests/testPlayProdDebugUnitTest/
       - app/build/reports/jacoco/jacocoTestReport/
+      - ci/test.log
     reports:
       junit:
         - app/build/test-results/testPlayProdDebugUnitTest/*.xml
@@ -86,3 +96,22 @@ debugTests:
         coverage_format: jacoco
         path: app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
   coverage: '/Total.*?([0-9]{1,3})%/'
+
+analyze_logs:
+  stage: analyze
+  when: on_failure
+  tags:
+    - self-hosted
+  dependencies:
+    - assembleDebug
+    - lintDebug
+    - debugTests
+  script:
+    - echo "Analyzing CI job logs..."
+    - chmod +x analyze_logs.sh
+    - ./analyze_logs.sh ci/build.log || true
+  artifacts:
+    when: always
+    paths:
+      - log_analysis_report.txt
+  allow_failure: true
