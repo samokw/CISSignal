@@ -185,8 +185,10 @@ analyze_test_logs() {
   if [ -f "$jacoco_report" ]; then
     echo -e "\n  ${CYAN}JaCoCo coverage report found.${NC}"
     local missed covered
-    missed=$(grep -oE 'type="INSTRUCTION" missed="[0-9]+"' "$jacoco_report" | head -1 | grep -oE 'missed="[0-9]+"' | grep -oE '[0-9]+' || echo "0")
-    covered=$(grep -oE 'type="INSTRUCTION"[^/]*covered="[0-9]+"' "$jacoco_report" | head -1 | grep -oE 'covered="[0-9]+"' | grep -oE '[0-9]+' || echo "0")
+    missed=$(grep -oE 'type="INSTRUCTION" missed="[0-9]+"' "$jacoco_report" | head -1 | grep -oE '[0-9]+' | tail -1 | tr -d '[:space:]' || echo "0")
+    covered=$(grep -oE 'type="INSTRUCTION"[^/]*covered="[0-9]+"' "$jacoco_report" | head -1 | grep -oE '[0-9]+' | tail -1 | tr -d '[:space:]' || echo "0")
+    missed=${missed:-0}
+    covered=${covered:-0}
     if [ "$((missed + covered))" -gt 0 ]; then
       local pct=$((covered * 100 / (missed + covered)))
       echo -e "  Instruction coverage: ${BOLD}${pct}%${NC}"

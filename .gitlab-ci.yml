@@ -85,6 +85,7 @@ debugTests:
     paths:
       - app/build/reports/tests/testPlayProdDebugUnitTest/
       - app/build/reports/jacoco/jacocoTestReport/
+      - app/build/test-results/testPlayProdDebugUnitTest/
       - test.log
     reports:
       junit:
