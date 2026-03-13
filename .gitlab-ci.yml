@@ -96,7 +96,7 @@ debugTests:
 
 analyze_logs:
   stage: analyze
-  when: on_failure
+  when: always
   tags:
     - self-hosted
   dependencies:
