@@ -17,6 +17,7 @@ REPORT_FILE="log_analysis_report.txt"
 FOUND_ISSUES=0
 
 declare -a ISSUE_SUMMARIES=()
+declare -a FAILED_TEST_LINES=()
 
 add_issue() {
   local severity="$1"
@@ -164,14 +165,34 @@ analyze_test_logs() {
       echo -e "\n  ${RED}Failed tests:${NC}"
       for xml in "$test_results_dir"/*.xml; do
         [ -f "$xml" ] || continue
-        local classname test_name failure_msg
-        classname=$(grep -oE 'classname="[^"]+"' "$xml" | head -1 | sed 's/classname="//;s/"//' || true)
-        test_name=$(grep -oE 'name="[^"]+"' "$xml" | head -1 | sed 's/name="//;s/"//' || true)
-        failure_msg=$(grep -oE '<failure[^>]*message="[^"]*"' "$xml" | head -1 | sed 's/.*message="//;s/".*//' || true)
-        if [ -n "$failure_msg" ]; then
-          echo -e "    ${RED}✗${NC} $classname.$test_name"
-          echo -e "      ${YELLOW}→ $failure_msg${NC}"
-        fi
+
+        while IFS='|' read -r tc_class tc_name tc_msg; do
+          local display_name="${tc_class}.${tc_name}"
+          local display_msg="${tc_msg:-test failed}"
+          echo -e "    ${RED}✗${NC} $display_name"
+          echo -e "      ${YELLOW}→ $display_msg${NC}"
+          FAILED_TEST_LINES+=("  ✗ $display_name")
+          FAILED_TEST_LINES+=("    → $display_msg")
+        done < <(awk '
+          /<testcase / {
+            cn = ""; tn = ""
+            match($0, /classname="[^"]*"/)
+            if (RSTART) { cn = substr($0, RSTART+11, RLENGTH-12) }
+            match($0, / name="[^"]*"/)
+            if (RSTART) { tn = substr($0, RSTART+7, RLENGTH-8) }
+            current_class = cn
+            current_name = tn
+            in_testcase = 1
+          }
+          /<failure/ && in_testcase {
+            msg = ""
+            match($0, /message="[^"]*"/)
+            if (RSTART) { msg = substr($0, RSTART+9, RLENGTH-10) }
+            print current_class "|" current_name "|" msg
+            in_testcase = 0
+          }
+          /<\/testcase/ { in_testcase = 0 }
+        ' "$xml" 2>/dev/null)
       done
     else
       echo -e "  ${GREEN}All tests passed.${NC}"
@@ -262,6 +283,15 @@ print_summary() {
     for issue in "${ISSUE_SUMMARIES[@]+"${ISSUE_SUMMARIES[@]}"}"; do
       echo "  $issue"
     done
+
+    if [ ${#FAILED_TEST_LINES[@]} -gt 0 ]; then
+      echo ""
+      echo "Failed tests:"
+      echo "────────────────────────────────────────"
+      for line in "${FAILED_TEST_LINES[@]}"; do
+        echo "$line"
+      done
+    fi
   } > "$REPORT_FILE"
 
   echo -e "Report saved to ${BOLD}${REPORT_FILE}${NC}"
