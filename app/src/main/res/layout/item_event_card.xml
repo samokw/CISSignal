@@ -34,7 +34,7 @@
             android:background="@color/signal_colorPrimary"
             android:paddingHorizontal="8dp"
             android:paddingVertical="2dp"
-            android:text="Meeting"
+            android:text="@string/ItemEventCard_meeting_badge"
             android:textColor="@color/signal_colorOnPrimary"
             android:textSize="10sp"
             android:textStyle="bold"
