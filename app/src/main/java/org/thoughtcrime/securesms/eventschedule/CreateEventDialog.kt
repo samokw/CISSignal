@@ -1,16 +1,33 @@
 package org.thoughtcrime.securesms.eventschedule
 
+import android.app.Activity
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
+import org.signal.core.util.getParcelableArrayListExtraCompat
+import org.thoughtcrime.securesms.PushContactSelectionActivity
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.contacts.ContactSelectionDisplayMode
+import org.thoughtcrime.securesms.contacts.selection.ContactSelectionArguments
 import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.groups.SelectionLimits
+import org.thoughtcrime.securesms.recipients.Recipient
+import org.thoughtcrime.securesms.recipients.RecipientId
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -28,11 +45,33 @@ class CreateEventDialog(
   private lateinit var timeSelector: TextView
   private lateinit var locationInput: TextInputEditText
   private lateinit var descriptionInput: TextInputEditText
+  private lateinit var meetingSwitch: SwitchMaterial
+  private lateinit var participantsSection: LinearLayout
+  private lateinit var participantsChipGroup: ChipGroup
+
+  private val selectedParticipants = mutableListOf<RecipientId>()
+  private lateinit var contactPickerLauncher: ActivityResultLauncher<Intent>
 
   private var selectedDate: Long = eventToEdit?.date ?: System.currentTimeMillis()
   private var selectedTime: Long = eventToEdit?.time ?: System.currentTimeMillis()
   private var hasSelectedDate = eventToEdit != null
   private var hasSelectedTime = eventToEdit != null
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    contactPickerLauncher = registerForActivityResult(
+      ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+      if (result.resultCode == Activity.RESULT_OK) {
+        val newIds = result.data
+          ?.getParcelableArrayListExtraCompat(PushContactSelectionActivity.KEY_SELECTED_RECIPIENTS, RecipientId::class.java)
+          ?: emptyList()
+        selectedParticipants.clear()
+        selectedParticipants.addAll(newIds)
+        rebuildParticipantChips()
+      }
+    }
+  }
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     val view = layoutInflater.inflate(R.layout.dialog_create_event, null)
@@ -42,6 +81,10 @@ class CreateEventDialog(
     timeSelector = view.findViewById(R.id.time_selector)
     locationInput = view.findViewById(R.id.event_location_input)
     descriptionInput = view.findViewById(R.id.event_description_input)
+    meetingSwitch = view.findViewById(R.id.meeting_switch)
+    participantsSection = view.findViewById(R.id.participants_section)
+    participantsChipGroup = view.findViewById(R.id.participants_chip_group)
+    val addParticipantsButton = view.findViewById<Button>(R.id.add_participants_button)
 
     // Pre-populate fields if editing
     eventToEdit?.let { event ->
@@ -54,6 +97,14 @@ class CreateEventDialog(
 
       val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
       timeSelector.text = timeFormat.format(event.time)
+
+      if (event.isMeeting) {
+        meetingSwitch.isChecked = true
+        participantsSection.isVisible = true
+        selectedParticipants.clear()
+        selectedParticipants.addAll(event.participantIds.map { RecipientId.from(it) })
+        rebuildParticipantChips()
+      }
     }
 
     // Setting up the date selector
@@ -64,6 +115,22 @@ class CreateEventDialog(
     // Setting up the time selector
     timeSelector.setOnClickListener {
       showTimePicker()
+    }
+
+    meetingSwitch.setOnCheckedChangeListener { _, checked ->
+      participantsSection.isVisible = checked
+    }
+
+    addParticipantsButton.setOnClickListener {
+      val args = ContactSelectionArguments(
+        displayMode = ContactSelectionDisplayMode.FLAG_PUSH,
+        selectionLimits = SelectionLimits.NO_LIMITS,
+        canSelectSelf = false,
+        currentSelection = selectedParticipants.toSet()
+      )
+      val intent = Intent(requireContext(), PushContactSelectionActivity::class.java)
+      intent.putExtras(args.toArgumentBundle())
+      contactPickerLauncher.launch(intent)
     }
 
     val dialogTitle = if (eventToEdit != null) "Edit Event" else "Create Event"
@@ -172,7 +239,11 @@ class CreateEventDialog(
       date = selectedDate,
       time = selectedTime,
       location = location,
-      description = description
+      description = description,
+      isMeeting = meetingSwitch.isChecked,
+      participantIds = if (meetingSwitch.isChecked)
+        selectedParticipants.map { it.serialize() }
+      else emptyList()
     )
 
     // Saving to the new event table in the database
@@ -186,6 +257,18 @@ class CreateEventDialog(
     onEventCreated()
 
     dismiss()
+  }
+
+  private fun rebuildParticipantChips() {
+    participantsChipGroup.removeAllViews()
+    for (id in selectedParticipants) {
+      val recipient = Recipient.resolved(id)
+      val chip = Chip(requireContext()).apply {
+        text = recipient.getDisplayName(requireContext())
+        isCloseIconVisible = false
+      }
+      participantsChipGroup.addView(chip)
+    }
   }
 
   companion object {

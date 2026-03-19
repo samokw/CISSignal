@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.core.content.contentValuesOf
 import org.signal.core.util.insertInto
 import org.signal.core.util.readToList
+import org.signal.core.util.requireInt
 import org.signal.core.util.requireLong
 import org.signal.core.util.requireString
 import org.signal.core.util.select
@@ -25,6 +26,8 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
     const val EVENT_DATE = "event_date"
     const val EVENT_TIME = "event_time"
     const val LOCATION = "location"
+    const val IS_MEETING = "is_meeting"
+    const val MEETING_PARTICIPANTS = "meeting_participants"
 
     const val CREATE_TABLE = """
       CREATE TABLE $TABLE_NAME (
@@ -40,7 +43,7 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
 
   fun getAllEvents(): List<Event> {
     return readableDatabase
-      .select(ID, TITLE, DESCRIPTION, EVENT_DATE, EVENT_TIME, LOCATION)
+      .select(ID, TITLE, DESCRIPTION, EVENT_DATE, EVENT_TIME, LOCATION, IS_MEETING, MEETING_PARTICIPANTS)
       .from(TABLE_NAME)
       .orderBy("$EVENT_DATE ASC, $EVENT_TIME ASC")
       .run()
@@ -51,7 +54,10 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
           date = cursor.requireLong(EVENT_DATE),
           time = cursor.requireLong(EVENT_TIME),
           location = cursor.requireString(LOCATION) ?: "",
-          description = cursor.requireString(DESCRIPTION) ?: ""
+          description = cursor.requireString(DESCRIPTION) ?: "",
+          isMeeting = cursor.requireInt(IS_MEETING) != 0,
+          participantIds = cursor.requireString(MEETING_PARTICIPANTS)
+            ?.split(",")?.filter { it.isNotEmpty() } ?: emptyList()
         )
       }
   }
@@ -64,7 +70,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
         DESCRIPTION to event.description,
         EVENT_DATE to event.date,
         EVENT_TIME to event.time,
-        LOCATION to event.location
+        LOCATION to event.location,
+        IS_MEETING to if (event.isMeeting) 1 else 0,
+        MEETING_PARTICIPANTS to event.participantIds.joinToString(",").ifEmpty { null }
       )
       .run()
   }
@@ -75,7 +83,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
       DESCRIPTION to event.description,
       EVENT_DATE to event.date,
       EVENT_TIME to event.time,
-      LOCATION to event.location
+      LOCATION to event.location,
+      IS_MEETING to if (event.isMeeting) 1 else 0,
+      MEETING_PARTICIPANTS to event.participantIds.joinToString(",").ifEmpty { null }
     )
     return writableDatabase.update(TABLE_NAME, values, "$ID = ?", arrayOf(event.id.toString()))
   }
