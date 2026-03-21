@@ -42,9 +42,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
   fun getAllEvents(sortOption: EventSortOption = EventSortOption.DATE_EARLIEST): List<Event> {
     val orderClause = when (sortOption) {
       EventSortOption.DATE_EARLIEST -> "$EVENT_DATE ASC, $EVENT_TIME ASC"
-      EventSortOption.DATE_LATEST   -> "$EVENT_DATE DESC, $EVENT_TIME DESC"
-      EventSortOption.TITLE_AZ      -> "$TITLE ASC"
-      EventSortOption.TITLE_ZA      -> "$TITLE DESC"
+      EventSortOption.DATE_LATEST -> "$EVENT_DATE DESC, $EVENT_TIME DESC"
+      EventSortOption.TITLE_AZ -> "$TITLE ASC"
+      EventSortOption.TITLE_ZA -> "$TITLE DESC"
     }
 
     return readableDatabase
