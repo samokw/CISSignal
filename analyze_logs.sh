@@ -120,6 +120,20 @@ analyze_lint_logs() {
     ktlint_violations=$(find "$ktlint_dir" -name "*.xml" -exec grep -c "<error" {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
     if [ "$ktlint_violations" -gt 0 ]; then
       add_issue "ERROR" "Lint/ktlint" "$ktlint_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
+      find "$ktlint_dir" -name "*.txt" -exec cat {} + 2>/dev/null | head -10 | while read -r line; do
+        echo -e "    ${RED}→ $line${NC}"
+      done
+    else
+      echo -e "  ${GREEN}No ktlint violations.${NC}"
+    fi
+  elif [ -f "lint.log" ]; then
+    local ktlint_violations
+    ktlint_violations=$(grep -cE "^\S+\.kt:\d+:\d+ " "lint.log" 2>/dev/null || echo "0")
+    if [ "$ktlint_violations" -gt 0 ]; then
+      add_issue "ERROR" "Lint/ktlint" "$ktlint_violations ktlint violation(s) found in lint.log. Run ./gradlew ktlintFormat to auto-fix."
+      grep -E "^\S+\.kt:\d+:\d+ " "lint.log" 2>/dev/null | head -10 | while read -r line; do
+        echo -e "    ${RED}→ $line${NC}"
+      done
     else
       echo -e "  ${GREEN}No ktlint violations.${NC}"
     fi

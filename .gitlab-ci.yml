@@ -66,7 +66,7 @@ lintDebug:
     when: always
     paths:
       - app/build/reports/lint-results-playProdDebug.html
-      # - app/build/reports/ktlint/
+      - app/build/reports/ktlint/
       - lint.log
 
 debugTests:
