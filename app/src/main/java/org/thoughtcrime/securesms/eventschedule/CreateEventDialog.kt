@@ -14,7 +14,6 @@ import org.thoughtcrime.securesms.database.SignalDatabase
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-val testBuild = 
 
 /**
  * Dialog for creating a new event.
