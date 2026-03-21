@@ -115,30 +115,50 @@ analyze_lint_logs() {
     echo -e "  ${YELLOW}No Android lint report found. Skipping.${NC}"
   fi
 
+  local ktlint_found=0
+
+  # Check ktlint .txt report files for violations
   if [ -d "$ktlint_dir" ]; then
-    local ktlint_violations
-    ktlint_violations=$(find "$ktlint_dir" -name "*.xml" -exec grep -c "<error" {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
-    if [ "$ktlint_violations" -gt 0 ]; then
-      add_issue "ERROR" "Lint/ktlint" "$ktlint_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
-      find "$ktlint_dir" -name "*.txt" -exec cat {} + 2>/dev/null | head -10 | while read -r line; do
+    local txt_violations
+    txt_violations=$(find "$ktlint_dir" -name "*.txt" -exec grep -cE "\.kt:[0-9]+:[0-9]+" {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
+    if [ "$txt_violations" -gt 0 ]; then
+      ktlint_found=1
+      add_issue "ERROR" "Lint/ktlint" "$txt_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
+      find "$ktlint_dir" -name "*.txt" -exec grep -E "\.kt:[0-9]+:[0-9]+" {} + 2>/dev/null | head -10 | while read -r line; do
         echo -e "    ${RED}→ $line${NC}"
       done
-    else
-      echo -e "  ${GREEN}No ktlint violations.${NC}"
     fi
-  elif [ -f "lint.log" ]; then
-    local ktlint_violations
-    ktlint_violations=$(grep -cE "^\S+\.kt:\d+:\d+ " "lint.log" 2>/dev/null || echo "0")
-    if [ "$ktlint_violations" -gt 0 ]; then
-      add_issue "ERROR" "Lint/ktlint" "$ktlint_violations ktlint violation(s) found in lint.log. Run ./gradlew ktlintFormat to auto-fix."
-      grep -E "^\S+\.kt:\d+:\d+ " "lint.log" 2>/dev/null | head -10 | while read -r line; do
+
+    # Also check XML reports (checkstyle format)
+    if [ "$ktlint_found" -eq 0 ]; then
+      local xml_violations
+      xml_violations=$(find "$ktlint_dir" -name "*.xml" -exec grep -c "<error " {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
+      if [ "$xml_violations" -gt 0 ]; then
+        ktlint_found=1
+        add_issue "ERROR" "Lint/ktlint" "$xml_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
+      fi
+    fi
+  fi
+
+  # Fallback: parse lint.log for ktlint violations
+  if [ "$ktlint_found" -eq 0 ] && [ -f "lint.log" ]; then
+    local log_violations
+    log_violations=$(grep -cE "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null || echo "0")
+    if [ "$log_violations" -gt 0 ]; then
+      ktlint_found=1
+      add_issue "ERROR" "Lint/ktlint" "$log_violations ktlint violation(s) found in lint.log. Run ./gradlew ktlintFormat to auto-fix."
+      grep -E "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null | head -10 | while read -r line; do
         echo -e "    ${RED}→ $line${NC}"
       done
-    else
-      echo -e "  ${GREEN}No ktlint violations.${NC}"
     fi
-  else
-    echo -e "  ${YELLOW}No ktlint reports found. Skipping.${NC}"
+  fi
+
+  if [ "$ktlint_found" -eq 0 ]; then
+    if [ -d "$ktlint_dir" ] || [ -f "lint.log" ]; then
+      echo -e "  ${GREEN}No ktlint violations.${NC}"
+    else
+      echo -e "  ${YELLOW}No ktlint reports found. Skipping.${NC}"
+    fi
   fi
 }
 
