@@ -2933,7 +2933,7 @@ class ConversationFragment :
               MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.Poll__couldnt_end_poll)
                 .setMessage(getString(R.string.Poll__check_connection))
-                .setPositiveButton(android.R.string.ok) { dialog: DialogInterface?, which: Int ->        dialog!!.dismiss() }
+                .setPositiveButton(android.R.string.ok) { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() }
                 .show()
             }
           )

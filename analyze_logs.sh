@@ -117,14 +117,14 @@ analyze_lint_logs() {
 
   local ktlint_found=0
 
-  # Check ktlint .txt report files for violations
+  # Check ktlint .txt report files for violations (most reliable source)
   if [ -d "$ktlint_dir" ]; then
     local txt_violations
-    txt_violations=$(find "$ktlint_dir" -name "*.txt" -exec grep -cE "\.kt:[0-9]+:[0-9]+" {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
+    txt_violations=$(find "$ktlint_dir" -name "*.txt" -exec cat {} + 2>/dev/null | grep -cE "\.kt:[0-9]+:[0-9]+" || echo "0")
     if [ "$txt_violations" -gt 0 ]; then
       ktlint_found=1
       add_issue "ERROR" "Lint/ktlint" "$txt_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
-      find "$ktlint_dir" -name "*.txt" -exec grep -E "\.kt:[0-9]+:[0-9]+" {} + 2>/dev/null | head -10 | while read -r line; do
+      find "$ktlint_dir" -name "*.txt" -exec cat {} + 2>/dev/null | grep -E "\.kt:[0-9]+:[0-9]+" | head -10 | while read -r line; do
         echo -e "    ${RED}→ $line${NC}"
       done
     fi
@@ -132,7 +132,7 @@ analyze_lint_logs() {
     # Also check XML reports (checkstyle format)
     if [ "$ktlint_found" -eq 0 ]; then
       local xml_violations
-      xml_violations=$(find "$ktlint_dir" -name "*.xml" -exec grep -c "<error " {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
+      xml_violations=$(find "$ktlint_dir" -name "*.xml" -exec cat {} + 2>/dev/null | grep -c "<error " || echo "0")
       if [ "$xml_violations" -gt 0 ]; then
         ktlint_found=1
         add_issue "ERROR" "Lint/ktlint" "$xml_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
@@ -140,14 +140,14 @@ analyze_lint_logs() {
     fi
   fi
 
-  # Fallback: parse lint.log for ktlint violations
+  # Fallback: parse lint.log for ktlint violations (exclude Kotlin compiler warnings)
   if [ "$ktlint_found" -eq 0 ] && [ -f "lint.log" ]; then
     local log_violations
-    log_violations=$(grep -cE "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null || echo "0")
+    log_violations=$(grep -E "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null | grep -cvE "^w: " || echo "0")
     if [ "$log_violations" -gt 0 ]; then
       ktlint_found=1
       add_issue "ERROR" "Lint/ktlint" "$log_violations ktlint violation(s) found in lint.log. Run ./gradlew ktlintFormat to auto-fix."
-      grep -E "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null | head -10 | while read -r line; do
+      grep -E "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null | grep -vE "^w: " | head -10 | while read -r line; do
         echo -e "    ${RED}→ $line${NC}"
       done
     fi
