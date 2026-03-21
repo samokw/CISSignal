@@ -52,6 +52,21 @@
         android:textColor="@color/signal_colorOnSurface"
         android:textColorHint="@color/signal_colorOnSurfaceVariant" />
 
+    <!-- Filter button -->
+    <TextView
+        android:id="@+id/filter_text_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="4dp"
+        android:background="?attr/selectableItemBackground"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:text="@string/EventSchedule_filter"
+        android:textAppearance="@style/Signal.Text.LabelLarge"
+        android:textColor="@color/signal_colorPrimary" />
+
     <!-- RecyclerView for events -->
     <FrameLayout
         android:layout_width="match_parent"

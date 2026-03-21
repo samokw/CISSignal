@@ -9,6 +9,11 @@
     <string name="EventSchedule_add_event">Add event</string>
     <string name="EventSchedule_search_events">Search</string>
     <string name="EventSchedule_filter">Filter</string>
+    <string name="EventSchedule_sort_by">Sort by</string>
+    <string name="EventSchedule_sort_date_earliest">Sort by Date (Earliest First)</string>
+    <string name="EventSchedule_sort_date_latest">Sort by Date (Latest First)</string>
+    <string name="EventSchedule_sort_title_az">Sort by Title (A-Z)</string>
+    <string name="EventSchedule_sort_title_za">Sort by Title (Z-A)</string>
 
     <!-- CreateEventDialog -->
     <string name="CreateEventDialog_event_title_hint">Event Title</string>
