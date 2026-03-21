@@ -107,7 +107,7 @@ analyze_logs:
   script:
     - echo "Analyzing CI job logs..."
     - chmod +x analyze_logs.sh
-    - ./analyze_logs.sh build.log || true
+    - ./analyze_logs.sh || true
   artifacts:
     when: always
     paths:
