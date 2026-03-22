@@ -14,6 +14,7 @@ import org.signal.core.util.requireLong
 import org.signal.core.util.requireString
 import org.signal.core.util.select
 import org.thoughtcrime.securesms.eventschedule.Event
+import org.thoughtcrime.securesms.eventschedule.EventSortOption
 
 class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
 
@@ -41,11 +42,18 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
     """
   }
 
-  fun getAllEvents(): List<Event> {
+  fun getAllEvents(sortOption: EventSortOption = EventSortOption.DATE_EARLIEST): List<Event> {
+    val orderClause = when (sortOption) {
+      EventSortOption.DATE_EARLIEST -> "$EVENT_DATE ASC, $EVENT_TIME ASC"
+      EventSortOption.DATE_LATEST -> "$EVENT_DATE DESC, $EVENT_TIME DESC"
+      EventSortOption.TITLE_AZ -> "$TITLE ASC"
+      EventSortOption.TITLE_ZA -> "$TITLE DESC"
+    }
+
     return readableDatabase
       .select(ID, TITLE, DESCRIPTION, EVENT_DATE, EVENT_TIME, LOCATION, IS_MEETING, MEETING_PARTICIPANTS)
       .from(TABLE_NAME)
-      .orderBy("$EVENT_DATE ASC, $EVENT_TIME ASC")
+      .orderBy(orderClause)
       .run()
       .readToList { cursor ->
         Event(

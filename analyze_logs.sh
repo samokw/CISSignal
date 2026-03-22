@@ -45,45 +45,66 @@ print_header() {
 analyze_build_logs() {
   echo -e "${CYAN}[1/4] Analyzing build output...${NC}"
 
-  local log_file="${1:-/dev/stdin}"
+  local combined=""
+  for log_file in build.log lint.log test.log; do
+    if [ -f "$log_file" ]; then
+      combined="${combined}$(cat "$log_file")"$'\n'
+    fi
+  done
 
-  if [ -f "$log_file" ]; then
-    local content
-    content=$(cat "$log_file")
-  else
-    echo -e "  ${YELLOW}No build log file found. Skipping.${NC}"
+  if [ -z "$combined" ]; then
+    echo -e "  ${YELLOW}No build log files found. Skipping.${NC}"
     return
   fi
 
+  local found_errors=0
+
   # Out of memory
-  if echo "$content" | grep -qiE "java.lang.OutOfMemoryError|GC overhead limit exceeded|Metaspace"; then
+  if echo "$combined" | grep -qiE "java.lang.OutOfMemoryError|GC overhead limit exceeded|Metaspace"; then
     add_issue "CRITICAL" "Build/OOM" "Out of memory during build. Increase Gradle JVM heap in GRADLE_OPTS."
+    found_errors=1
   fi
 
-  # Compilation errors
+  # Compilation errors (javac "error:", Kotlin "e: file://", and Gradle failure)
   local compile_errors
-  compile_errors=$(echo "$content" | grep -cE "error:.*\.kt|error:.*\.java|FAILURE: Build failed" || true)
+  compile_errors=$(echo "$combined" | grep -cE "error:.*\.(kt|java)|^e: file://|FAILURE: Build failed|BUILD FAILED" || true)
   if [ "$compile_errors" -gt 0 ]; then
-    add_issue "ERROR" "Build/Compile" "$compile_errors compilation error(s) detected."
-    echo "$content" | grep -E "error:.*\.kt|error:.*\.java|error:" | head -5 | while read -r line; do
+    add_issue "ERROR" "Build/Compile" "Compilation or build failure detected."
+    echo "$combined" | grep -E "error:.*\.(kt|java)|^e: file://|FAILURE: Build failed|BUILD FAILED" | head -5 | while read -r line; do
       echo -e "    ${RED}→ $line${NC}"
     done
+    found_errors=1
   fi
 
   # Dependency resolution failures
-  if echo "$content" | grep -qiE "Could not resolve|Could not find|Failed to resolve"; then
+  if echo "$combined" | grep -qiE "Could not resolve|Could not find|Failed to resolve"; then
     add_issue "ERROR" "Build/Dependencies" "Dependency resolution failed. Check repositories and version catalogs."
-    echo "$content" | grep -iE "Could not resolve|Could not find" | head -3 | while read -r line; do
+    echo "$combined" | grep -iE "Could not resolve|Could not find" | head -3 | while read -r line; do
       echo -e "    ${RED}→ $line${NC}"
     done
+    found_errors=1
   fi
 
   # SDK / toolchain issues
-  if echo "$content" | grep -qiE "SDK location not found|failed to find target|Build Tools.*not found"; then
+  if echo "$combined" | grep -qiE "SDK location not found|failed to find target|Build Tools.*not found"; then
     add_issue "ERROR" "Build/SDK" "Android SDK or Build Tools not found. Verify ANDROID_HOME and SDK versions."
+    found_errors=1
   fi
 
-  if [ "$compile_errors" -eq 0 ]; then
+  # Task-specific failures (catches ktlint, lint, test task failures)
+  local task_failures
+  task_failures=$(echo "$combined" | grep -E "^> Task .*FAILED$" || true)
+  if [ -n "$task_failures" ]; then
+    local task_count
+    task_count=$(echo "$task_failures" | wc -l | tr -d ' ')
+    add_issue "ERROR" "Build/TaskFailure" "$task_count Gradle task(s) failed."
+    echo "$task_failures" | head -5 | while read -r line; do
+      echo -e "    ${RED}→ $line${NC}"
+    done
+    found_errors=1
+  fi
+
+  if [ "$found_errors" -eq 0 ]; then
     echo -e "  ${GREEN}No build errors detected.${NC}"
   fi
 }
@@ -115,16 +136,50 @@ analyze_lint_logs() {
     echo -e "  ${YELLOW}No Android lint report found. Skipping.${NC}"
   fi
 
+  local ktlint_found=0
+
+  # Check ktlint .txt report files for violations (most reliable source)
   if [ -d "$ktlint_dir" ]; then
-    local ktlint_violations
-    ktlint_violations=$(find "$ktlint_dir" -name "*.xml" -exec grep -c "<error" {} + 2>/dev/null | awk -F: '{s+=$NF} END {print s+0}' || echo "0")
-    if [ "$ktlint_violations" -gt 0 ]; then
-      add_issue "ERROR" "Lint/ktlint" "$ktlint_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
-    else
-      echo -e "  ${GREEN}No ktlint violations.${NC}"
+    local txt_violations
+    txt_violations=$(find "$ktlint_dir" -name "*.txt" -exec cat {} + 2>/dev/null | grep -cE "\.kt:[0-9]+:[0-9]+" || echo "0")
+    if [ "$txt_violations" -gt 0 ]; then
+      ktlint_found=1
+      add_issue "ERROR" "Lint/ktlint" "$txt_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
+      find "$ktlint_dir" -name "*.txt" -exec cat {} + 2>/dev/null | grep -E "\.kt:[0-9]+:[0-9]+" | head -10 | while read -r line; do
+        echo -e "    ${RED}→ $line${NC}"
+      done
     fi
-  else
-    echo -e "  ${YELLOW}No ktlint reports found. Skipping.${NC}"
+
+    # Also check XML reports (checkstyle format)
+    if [ "$ktlint_found" -eq 0 ]; then
+      local xml_violations
+      xml_violations=$(find "$ktlint_dir" -name "*.xml" -exec cat {} + 2>/dev/null | grep -c "<error " || echo "0")
+      if [ "$xml_violations" -gt 0 ]; then
+        ktlint_found=1
+        add_issue "ERROR" "Lint/ktlint" "$xml_violations ktlint violation(s). Run ./gradlew ktlintFormat to auto-fix."
+      fi
+    fi
+  fi
+
+  # Fallback: parse lint.log for ktlint violations (exclude Kotlin compiler warnings)
+  if [ "$ktlint_found" -eq 0 ] && [ -f "lint.log" ]; then
+    local log_violations
+    log_violations=$(grep -E "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null | grep -cvE "^w: " || echo "0")
+    if [ "$log_violations" -gt 0 ]; then
+      ktlint_found=1
+      add_issue "ERROR" "Lint/ktlint" "$log_violations ktlint violation(s) found in lint.log. Run ./gradlew ktlintFormat to auto-fix."
+      grep -E "\.kt:[0-9]+:[0-9]+ " "lint.log" 2>/dev/null | grep -vE "^w: " | head -10 | while read -r line; do
+        echo -e "    ${RED}→ $line${NC}"
+      done
+    fi
+  fi
+
+  if [ "$ktlint_found" -eq 0 ]; then
+    if [ -d "$ktlint_dir" ] || [ -f "lint.log" ]; then
+      echo -e "  ${GREEN}No ktlint violations.${NC}"
+    else
+      echo -e "  ${YELLOW}No ktlint reports found. Skipping.${NC}"
+    fi
   fi
 }
 
@@ -302,9 +357,7 @@ print_summary() {
 main() {
   print_header
 
-  local build_log="${1:-}"
-
-  analyze_build_logs "$build_log"
+  analyze_build_logs
   echo ""
   analyze_lint_logs
   echo ""

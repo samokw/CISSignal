@@ -31,6 +31,7 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   private lateinit var recyclerView: RecyclerView
   private lateinit var emptyStateText: TextView
   private lateinit var adapter: EventScheduleAdapter
+  private lateinit var currentSortOption: EventSortOption
 
   override fun onCreateView(
     inflater: LayoutInflater,
@@ -43,9 +44,12 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
+    currentSortOption = EventSortOption.getSaved(requireContext())
+
     recyclerView = view.findViewById(R.id.events_recycler_view)
     emptyStateText = view.findViewById(R.id.empty_state_text)
     val addButton: ImageButton = view.findViewById(R.id.add_event_button)
+    val filterTextButton: TextView = view.findViewById(R.id.filter_text_button)
 
     adapter = EventScheduleAdapter(this)
     recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -55,6 +59,10 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
       showCreateEventDialog()
     }
 
+    filterTextButton.setOnClickListener {
+      showSortDialog()
+    }
+
     loadEvents()
   }
 
@@ -62,15 +70,43 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
     showEventOptionsDialog(event)
   }
 
+  private fun showSortDialog() {
+    val options = arrayOf(
+      getString(R.string.EventSchedule_sort_date_earliest),
+      getString(R.string.EventSchedule_sort_date_latest),
+      getString(R.string.EventSchedule_sort_title_az),
+      getString(R.string.EventSchedule_sort_title_za)
+    )
+
+    val sortValues = arrayOf(
+      EventSortOption.DATE_EARLIEST,
+      EventSortOption.DATE_LATEST,
+      EventSortOption.TITLE_AZ,
+      EventSortOption.TITLE_ZA
+    )
+
+    val checkedIndex = sortValues.indexOf(currentSortOption)
+
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+      .setTitle(R.string.EventSchedule_sort_by)
+      .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
+        currentSortOption = sortValues[which]
+        EventSortOption.save(requireContext(), currentSortOption)
+        loadEvents()
+        dialog.dismiss()
+      }
+      .show()
+  }
+
   private fun loadEvents() {
     viewLifecycleOwner.lifecycleScope.launch {
       try {
         val events = withContext(Dispatchers.IO) {
           val db = SignalDatabase.eventSchedule
-          val existing = db.getAllEvents()
+          val existing = db.getAllEvents(currentSortOption)
           Log.d(TAG, "Existing events: ${existing.size}")
 
-          db.getAllEvents()
+          db.getAllEvents(currentSortOption)
         }
 
         Log.d(TAG, "Displaying ${events.size} events")
