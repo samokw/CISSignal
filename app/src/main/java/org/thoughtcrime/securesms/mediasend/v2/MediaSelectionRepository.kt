@@ -42,6 +42,8 @@ import org.thoughtcrime.securesms.mms.VideoSlide
 import org.thoughtcrime.securesms.providers.BlobProvider
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientId
+import org.signal.imageeditor.core.renderers.MentionTextRenderer
+import org.thoughtcrime.securesms.jobs.StoryMentionNotificationJob
 import org.thoughtcrime.securesms.scribbles.ImageEditorFragment
 import org.thoughtcrime.securesms.sms.MessageSender
 import org.thoughtcrime.securesms.sms.MessageSender.PreUploadResult
@@ -94,6 +96,12 @@ class MediaSelectionRepository(context: Context) {
 
     val isSendingToStories = singleContact?.isStory == true || contacts.any { it.isStory }
     val sentMediaQuality = if (isSendingToStories) SentMediaQuality.STANDARD else quality
+
+    val storyMentionRecipientIds: List<RecipientId> = if (isSendingToStories) {
+      extractStoryMentionRecipientIds(stateMap)
+    } else {
+      emptyList()
+    }
 
     return Maybe.create { emitter ->
       val trimmedBody: String = if (isViewOnce) "" else getTruncatedBody(message?.toString()?.trim()) ?: ""
@@ -187,7 +195,7 @@ class MediaSelectionRepository(context: Context) {
         uploadRepository.updateDisplayOrder(updatedMedia)
         uploadRepository.getPreUploadResults { uploadResults ->
           if (contacts.isNotEmpty()) {
-            sendMessages(contacts, splitBody, uploadResults, trimmedMentions, trimmedBodyRanges, isViewOnce, clippedVideosForStories)
+            sendMessages(contacts, splitBody, uploadResults, trimmedMentions, trimmedBodyRanges, isViewOnce, clippedVideosForStories, storyMentionRecipientIds)
             uploadRepository.deleteAbandonedAttachments()
             emitter.onComplete()
           } else if (uploadResults.isNotEmpty()) {
@@ -340,7 +348,8 @@ class MediaSelectionRepository(context: Context) {
     mentions: List<Mention>,
     bodyRanges: BodyRangeList?,
     isViewOnce: Boolean,
-    storyClips: List<Media>
+    storyClips: List<Media>,
+    storyMentionRecipientIds: List<RecipientId> = emptyList()
   ) {
     val nonStoryMessages: MutableList<OutgoingMessage> = ArrayList(contacts.size)
     val storyPreUploadMessages: MutableMap<PreUploadResult, MutableList<OutgoingMessage>> = mutableMapOf()
@@ -429,16 +438,57 @@ class MediaSelectionRepository(context: Context) {
       )
     }
 
+    val storyMessageIds = mutableListOf<Long>()
+
     if (storyPreUploadMessages.isNotEmpty()) {
       Log.d(TAG, "Sending ${storyPreUploadMessages.size} preload messages to stories")
       storyPreUploadMessages.forEach { (preUploadResult, messages) ->
-        MessageSender.sendMediaBroadcast(context, messages, Collections.singleton(preUploadResult), nonStoryMessages.isEmpty())
+        storyMessageIds.addAll(
+          MessageSender.sendMediaBroadcast(context, messages, Collections.singleton(preUploadResult), nonStoryMessages.isEmpty())
+        )
       }
     }
 
     if (storyClipMessages.isNotEmpty()) {
       Log.d(TAG, "Sending ${storyClipMessages.size} video clip messages to stories")
-      MessageSender.sendStories(context, storyClipMessages, null, null)
+      storyMessageIds.addAll(
+        MessageSender.sendStories(context, storyClipMessages, null, null)
+      )
+    }
+
+    if (storyMentionRecipientIds.isNotEmpty() && storyMessageIds.isNotEmpty()) {
+      persistStoryMentions(storyMessageIds, storyMentionRecipientIds)
+    }
+  }
+
+  private fun extractStoryMentionRecipientIds(stateMap: Map<Uri, Any>): List<RecipientId> {
+    val recipientIds = mutableListOf<RecipientId>()
+    for ((_, state) in stateMap) {
+      if (state is ImageEditorFragment.Data) {
+        val model = state.readModel() ?: continue
+        model.root.forAllInTree { element ->
+          val renderer = element.renderer
+          if (renderer is MentionTextRenderer) {
+            recipientIds.add(RecipientId.from(renderer.recipientId))
+          }
+        }
+      }
+    }
+    return recipientIds.distinct()
+  }
+
+  private fun persistStoryMentions(messageIds: List<Long>, mentionRecipientIds: List<RecipientId>) {
+    val mentions = mentionRecipientIds.mapIndexed { index, recipientId ->
+      Mention(recipientId, index, 1)
+    }
+    for (messageId in messageIds) {
+      SignalDatabase.storyMentions.insert(messageId, mentions)
+    }
+
+    for (recipientId in mentionRecipientIds) {
+      AppDependencies.jobManager.add(
+        StoryMentionNotificationJob(recipientId)
+      )
     }
   }
 

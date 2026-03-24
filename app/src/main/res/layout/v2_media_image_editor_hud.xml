@@ -56,7 +56,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:barrierDirection="top"
-            app:constraint_referenced_ids="image_editor_hud_cancel_button,image_editor_hud_draw_button,image_editor_hud_text_button,image_editor_hud_sticker_button,image_editor_hud_blur_button,image_editor_hud_done_button" />
+            app:constraint_referenced_ids="image_editor_hud_cancel_button,image_editor_hud_draw_button,image_editor_hud_text_button,image_editor_hud_sticker_button,image_editor_hud_mention_button,image_editor_hud_blur_button,image_editor_hud_done_button" />
 
         <ImageView
             android:id="@+id/image_editor_hud_cancel_button"
@@ -128,11 +128,30 @@
             android:translationY="56dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/image_editor_hud_blur_button"
+            app:layout_constraintEnd_toStartOf="@id/image_editor_hud_mention_button"
             app:layout_constraintStart_toEndOf="@id/image_editor_hud_text_button"
             app:layout_goneMarginEnd="10dp"
             app:layout_goneMarginStart="10dp"
             app:srcCompat="@drawable/image_editor_hud_sticker"
+            tools:alpha="1"
+            tools:translationY="0dp"
+            tools:visibility="visible" />
+
+        <ImageView
+            android:id="@+id/image_editor_hud_mention_button"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginBottom="10dp"
+            android:alpha="0"
+            android:contentDescription="@string/ImageEditorHud__mention"
+            android:translationY="56dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/image_editor_hud_blur_button"
+            app:layout_constraintStart_toEndOf="@id/image_editor_hud_sticker_button"
+            app:layout_goneMarginEnd="10dp"
+            app:layout_goneMarginStart="10dp"
+            app:srcCompat="@drawable/symbol_at_24"
             tools:alpha="1"
             tools:translationY="0dp"
             tools:visibility="visible" />
@@ -148,7 +167,7 @@
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/image_editor_hud_done_button"
-            app:layout_constraintStart_toEndOf="@id/image_editor_hud_sticker_button"
+            app:layout_constraintStart_toEndOf="@id/image_editor_hud_mention_button"
             app:layout_goneMarginEnd="10dp"
             app:layout_goneMarginStart="10dp"
             app:srcCompat="@drawable/image_editor_hud_blur"
