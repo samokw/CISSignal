@@ -2,10 +2,10 @@
 # ./gradlew --write-verification-metadata sha256 qa --rerun-tasks
 
 [versions]
-androidx-test = "1.5.0"
-androidx-test-ext-junit = "1.1.5"
+androidx-test = "1.6.1"
+androidx-test-ext-junit = "1.2.1"
 robolectric = "4.15.1"
-espresso = "3.4.0"
+espresso = "3.6.1"
 
 [libraries]
 junit-junit = "junit:junit:4.13.2"
