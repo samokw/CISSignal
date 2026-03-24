@@ -24,5 +24,3 @@ class SimpleUiSmokeTests {
     assertEquals("org.thoughtcrime.securesms.instrumentation", context.packageName)
   }
 }
-
-

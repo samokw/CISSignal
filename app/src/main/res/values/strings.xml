@@ -6767,6 +6767,10 @@
     <string name="StoryViewsFragment__remove_viewer">Remove viewer?</string>
     <!-- Dialog message when removing a viewer from a story -->
     <string name="StoryViewsFragment__s_will_still_be_able">%1$s will still be able to view this post, but will not be able to view any future posts you share to %2$s.</string>
+    <!-- Label above viewer list showing total number of reactions -->
+    <string name="StoryViewsFragment__reactions_count">Reactions: %1$d</string>
+    <!-- Subtitle for a viewer row when that viewer reacted to the story. First placeholder is emoji, second is relative time. -->
+    <string name="StoryViewItem__reacted_with_emoji_at_time">Reacted: %1$s • %2$s</string>
     <!-- Story View context menu action to remove them from a story -->
     <string name="StoryViewItem__remove_viewer">Remove viewer</string>
     <!-- Displayed when a story has no replies yet -->
