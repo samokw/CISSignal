@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.eventschedule
 
 import android.view.View
-import androidx.recyclerview.widget.RecyclerView
 import androidx.fragment.app.testing.FragmentScenario
 import androidx.fragment.app.testing.launchFragmentInContainer
 import androidx.lifecycle.Lifecycle
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -30,7 +30,7 @@ class EventFilterEspressoTest {
   val harness = SignalActivityRule(othersCount = 10)
 
   // Fixed timestamps so that chronological order differs from alphabetical order
-  private val jan1  = 1_735_689_600_000L
+  private val jan1 = 1_735_689_600_000L
   private val jan10 = 1_736_467_200_000L
   private val feb15 = 1_739_577_600_000L
 
@@ -158,8 +158,8 @@ class EventFilterEspressoTest {
   private fun seedThreeEvents() {
     val db = SignalDatabase.eventSchedule
     db.insertEvent(Event(title = "Charlie Workshop", date = jan10, time = jan10 + 1_000L, location = "Room C"))
-    db.insertEvent(Event(title = "Alpha Meeting",    date = jan1,  time = jan1  + 1_000L, location = "Room A"))
-    db.insertEvent(Event(title = "Bravo Lecture",    date = feb15, time = feb15 + 1_000L, location = "Room B"))
+    db.insertEvent(Event(title = "Alpha Meeting", date = jan1, time = jan1 + 1_000L, location = "Room A"))
+    db.insertEvent(Event(title = "Bravo Lecture", date = feb15, time = feb15 + 1_000L, location = "Room B"))
   }
 
   // Matches the item at a specific position inside a RecyclerView
