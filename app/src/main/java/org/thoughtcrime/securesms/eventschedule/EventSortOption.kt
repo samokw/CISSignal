@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.eventschedule
 
 import android.content.Context
 import androidx.preference.PreferenceManager
- 
+
 enum class EventSortOption(val key: String) {
   DATE_EARLIEST("date_earliest"),
   DATE_LATEST("date_latest"),
