@@ -5,6 +5,9 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
+import assertk.assertions.isTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +22,22 @@ class EventScheduleTableTest {
 
   @get:Rule
   val signalDatabaseRule = SignalDatabaseRule()
+
+  /**
+   * [SignalDatabase.onCreateTablesIndexesAndTriggers] creates [EventScheduleTable] without the
+   * meeting columns; production databases receive them via migration V302
+   * (AddMeetingColumnsToEventSchedule).
+   */
+  @Before
+  fun addMeetingColumnsToMatchMigratedSchema() {
+    val db = signalDatabaseRule.writeableDatabase
+    db.execSQL(
+      "ALTER TABLE ${EventScheduleTable.TABLE_NAME} ADD COLUMN ${EventScheduleTable.IS_MEETING} INTEGER NOT NULL DEFAULT 0"
+    )
+    db.execSQL(
+      "ALTER TABLE ${EventScheduleTable.TABLE_NAME} ADD COLUMN ${EventScheduleTable.MEETING_PARTICIPANTS} TEXT DEFAULT NULL"
+    )
+  }
 
   @Test
   fun `getAllEvents when table is empty returns empty list`() {
@@ -45,6 +64,72 @@ class EventScheduleTableTest {
     assertThat(inserted.time).isEqualTo(baseTime + 3_600_000L)
     assertThat(inserted.location).isEqualTo("THRN 1200")
     assertThat(inserted.description).isEqualTo("Project presentation")
+    assertThat(inserted.isMeeting).isFalse()
+    assertThat(inserted.participantIds).isEmpty()
+  }
+
+  @Test
+  fun `insertEvent and getAllEvents round trip isMeeting and participantIds`() {
+    val baseTime = 1_735_000_000_000L
+    val event = Event(
+      title = "Stand-up",
+      date = baseTime,
+      time = baseTime + 1_800_000L,
+      location = "",
+      description = "",
+      isMeeting = true,
+      participantIds = listOf("recipient-id-1", "recipient-id-2")
+    )
+
+    SignalDatabase.eventSchedule.insertEvent(event)
+    val loaded = SignalDatabase.eventSchedule.getAllEvents().single()
+
+    assertThat(loaded.isMeeting).isTrue()
+    assertThat(loaded.participantIds).containsExactly("recipient-id-1", "recipient-id-2")
+  }
+
+  @Test
+  fun `updateEvent updates isMeeting and participantIds`() {
+    val baseTime = 1_735_000_000_000L
+    val id = SignalDatabase.eventSchedule.insertEvent(
+      Event(
+        title = "Planning",
+        date = baseTime,
+        time = baseTime + 3_600_000L,
+        isMeeting = false,
+        participantIds = emptyList()
+      )
+    )
+
+    SignalDatabase.eventSchedule.updateEvent(
+      Event(
+        id = id,
+        title = "Planning",
+        date = baseTime,
+        time = baseTime + 3_600_000L,
+        isMeeting = true,
+        participantIds = listOf("a", "b")
+      )
+    )
+
+    val loaded = SignalDatabase.eventSchedule.getAllEvents().single()
+    assertThat(loaded.isMeeting).isTrue()
+    assertThat(loaded.participantIds).containsExactly("a", "b")
+
+    SignalDatabase.eventSchedule.updateEvent(
+      Event(
+        id = id,
+        title = "Planning",
+        date = baseTime,
+        time = baseTime + 3_600_000L,
+        isMeeting = false,
+        participantIds = emptyList()
+      )
+    )
+
+    val cleared = SignalDatabase.eventSchedule.getAllEvents().single()
+    assertThat(cleared.isMeeting).isFalse()
+    assertThat(cleared.participantIds).isEmpty()
   }
 
   @Test
