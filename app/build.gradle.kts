@@ -26,6 +26,9 @@ plugins {
   id("translations")
   id("licenses")
   id("jacoco")
+//  id("com.android.application")
+  id("com.google.gms.google-services")
+  id("com.google.firebase.firebase-perf")
 }
 
 apply(from = "static-ips.gradle.kts")
@@ -540,6 +543,11 @@ dependencies {
       strictly("1.6.1")
     }
   }
+
+  implementation(platform("com.google.firebase:firebase-bom:34.10.0"))
+  implementation("com.google.firebase:firebase-analytics")
+  implementation("com.google.firebase:firebase-perf")
+
   implementation(libs.androidx.window.window)
   implementation(libs.androidx.window.java)
   implementation(libs.androidx.recyclerview)

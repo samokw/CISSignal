@@ -9,6 +9,11 @@
     <string name="EventSchedule_add_event">Add event</string>
     <string name="EventSchedule_search_events">Search</string>
     <string name="EventSchedule_filter">Filter</string>
+    <string name="EventSchedule_sort_by">Sort by</string>
+    <string name="EventSchedule_sort_date_earliest">Sort by Date (Earliest First)</string>
+    <string name="EventSchedule_sort_date_latest">Sort by Date (Latest First)</string>
+    <string name="EventSchedule_sort_title_az">Sort by Title (A-Z)</string>
+    <string name="EventSchedule_sort_title_za">Sort by Title (Z-A)</string>
 
     <!-- CreateEventDialog -->
     <string name="CreateEventDialog_event_title_hint">Event Title</string>
@@ -16,4 +21,9 @@
     <string name="CreateEventDialog_select_time">Select Time</string>
     <string name="CreateEventDialog_location_hint">Location (optional)</string>
     <string name="CreateEventDialog_description_hint">Description (optional)</string>
+    <string name="CreateEventDialog_is_meeting">This is a meeting</string>
+    <string name="CreateEventDialog_add_participants">Add Participants</string>
+
+    <!-- ItemEventCard -->
+    <string name="ItemEventCard_meeting_badge">Meeting</string>
 </resources>

@@ -18,6 +18,10 @@ import kotlinx.coroutines.withContext
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.groups.GroupManager
+import org.thoughtcrime.securesms.recipients.Recipient
+import org.thoughtcrime.securesms.recipients.RecipientId
+import org.thoughtcrime.securesms.util.CommunicationActions
 
 /**
  * Fragment for displaying the list of scheduled events.
@@ -27,6 +31,7 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   private lateinit var recyclerView: RecyclerView
   private lateinit var emptyStateText: TextView
   private lateinit var adapter: EventScheduleAdapter
+  private lateinit var currentSortOption: EventSortOption
 
   override fun onCreateView(
     inflater: LayoutInflater,
@@ -39,9 +44,12 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
+    currentSortOption = EventSortOption.getSaved(requireContext())
+
     recyclerView = view.findViewById(R.id.events_recycler_view)
     emptyStateText = view.findViewById(R.id.empty_state_text)
     val addButton: ImageButton = view.findViewById(R.id.add_event_button)
+    val filterTextButton: TextView = view.findViewById(R.id.filter_text_button)
 
     adapter = EventScheduleAdapter(this)
     recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -51,6 +59,10 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
       showCreateEventDialog()
     }
 
+    filterTextButton.setOnClickListener {
+      showSortDialog()
+    }
+
     loadEvents()
   }
 
@@ -58,15 +70,43 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
     showEventOptionsDialog(event)
   }
 
+  private fun showSortDialog() {
+    val options = arrayOf(
+      getString(R.string.EventSchedule_sort_date_earliest),
+      getString(R.string.EventSchedule_sort_date_latest),
+      getString(R.string.EventSchedule_sort_title_az),
+      getString(R.string.EventSchedule_sort_title_za)
+    )
+
+    val sortValues = arrayOf(
+      EventSortOption.DATE_EARLIEST,
+      EventSortOption.DATE_LATEST,
+      EventSortOption.TITLE_AZ,
+      EventSortOption.TITLE_ZA
+    )
+
+    val checkedIndex = sortValues.indexOf(currentSortOption)
+
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+      .setTitle(R.string.EventSchedule_sort_by)
+      .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
+        currentSortOption = sortValues[which]
+        EventSortOption.save(requireContext(), currentSortOption)
+        loadEvents()
+        dialog.dismiss()
+      }
+      .show()
+  }
+
   private fun loadEvents() {
     viewLifecycleOwner.lifecycleScope.launch {
       try {
         val events = withContext(Dispatchers.IO) {
           val db = SignalDatabase.eventSchedule
-          val existing = db.getAllEvents()
+          val existing = db.getAllEvents(currentSortOption)
           Log.d(TAG, "Existing events: ${existing.size}")
 
-          db.getAllEvents()
+          db.getAllEvents(currentSortOption)
         }
 
         Log.d(TAG, "Displaying ${events.size} events")
@@ -99,17 +139,48 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   }
 
   private fun showEventOptionsDialog(event: Event) {
-    val options = arrayOf("Edit", "Delete", "Share")
+    val options = if (event.isMeeting) {
+      arrayOf("Edit", "Delete", "Share", "Start Meeting")
+    } else {
+      arrayOf("Edit", "Delete", "Share")
+    }
     com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
       .setTitle(event.title)
       .setItems(options) { _, which ->
-        when (which) {
-          0 -> showEditEventDialog(event)
-          1 -> confirmDeleteEvent(event)
-          2 -> shareEvent(event)
+        when {
+          which == 0 -> showEditEventDialog(event)
+          which == 1 -> confirmDeleteEvent(event)
+          which == 2 -> shareEvent(event)
+          which == 3 && event.isMeeting -> startMeeting(event)
         }
       }
       .show()
+  }
+
+  private fun startMeeting(event: Event) {
+    viewLifecycleOwner.lifecycleScope.launch {
+      try {
+        val recipientIds = event.participantIds.map { RecipientId.from(it) }.toSet()
+        val groupRecipient = withContext(Dispatchers.IO) {
+          val result = GroupManager.createGroup(
+            requireContext(),
+            recipientIds,
+            null,
+            event.title,
+            0
+          )
+          Recipient.resolved(result.groupRecipient.id)
+        }
+        CommunicationActions.startVideoCall(requireActivity(), groupRecipient) {
+          Toast.makeText(requireContext(), "You are already in a call", Toast.LENGTH_SHORT).show()
+        }
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed to start meeting", e)
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Failed to start meeting: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+      }
+    }
   }
 
   private fun showEditEventDialog(event: Event) {

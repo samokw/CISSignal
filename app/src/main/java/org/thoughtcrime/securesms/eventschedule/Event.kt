@@ -9,5 +9,7 @@ data class Event(
   val date: Long, // Date in milliseconds
   val time: Long, // Time in milliseconds
   val location: String = "",
-  val description: String = ""
+  val description: String = "",
+  val isMeeting: Boolean = false,
+  val participantIds: List<String> = emptyList()
 )

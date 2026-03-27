@@ -155,6 +155,7 @@ import org.thoughtcrime.securesms.database.helpers.migration.V298_DoNotBackupRel
 import org.thoughtcrime.securesms.database.helpers.migration.V299_AddAttachmentMetadataTable
 import org.thoughtcrime.securesms.database.helpers.migration.V300_AddTranscriptionColumn
 import org.thoughtcrime.securesms.database.helpers.migration.V301_AddEventScheduleTable
+import org.thoughtcrime.securesms.database.helpers.migration.V302_AddMeetingColumnsToEventSchedule
 import org.thoughtcrime.securesms.database.SQLiteDatabase as SignalSqliteDatabase
 
 /**
@@ -316,10 +317,11 @@ object SignalDatabaseMigrations {
     298 to V298_DoNotBackupReleaseNotes,
     299 to V299_AddAttachmentMetadataTable,
     300 to V300_AddTranscriptionColumn,
-    301 to V301_AddEventScheduleTable
+    301 to V301_AddEventScheduleTable,
+    302 to V302_AddMeetingColumnsToEventSchedule
   )
 
-  const val DATABASE_VERSION = 301
+  const val DATABASE_VERSION = 302
 
   @JvmStatic
   fun migrate(context: Application, db: SignalSqliteDatabase, oldVersion: Int, newVersion: Int) {
