@@ -8,7 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class SimpleUiSmokeTests {
+class StoryReactionUiSmokeTest {
 
   /**
    * Extremely simple instrumentation test that just verifies we can
@@ -18,7 +18,7 @@ class SimpleUiSmokeTests {
    * even on flaky emulators.
    */
   @Test
-  fun appContext_hasExpectedPackageName() {
+  fun givenInstrumentationVariant_whenGettingContext_thenPackageNameHasInstrumentationSuffix() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     // Instrumentation build type adds \".instrumentation\" to the package name.
     assertEquals("org.thoughtcrime.securesms.instrumentation", context.packageName)
