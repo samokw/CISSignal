@@ -14,7 +14,8 @@ variables:
   ANDROID_COMPILE_SDK: "36"
   ANDROID_BUILD_TOOLS: "35.0.0"
   ANDROID_SDK_TOOLS: "9477386"
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx8g -XX:+UseG1GC -XX:MaxMetaspaceSize=2g -Dorg.gradle.workers.max=4 -Dorg.gradle.parallel=true -Dkotlin.daemon.jvmargs=-Xmx6g"
+  # CI runners are often memory constrained; keep Gradle/Kotlin daemons from OOMing.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -XX:+UseG1GC -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false -Dkotlin.daemon.jvmargs=-Xmx2g"
   ANDROID_HOME: "${PWD}/android-sdk-root"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -42,7 +43,8 @@ assembleDebug:
   tags:
     - self-hosted
   script:
-    - ./gradlew assembleDebug --no-daemon -x lint -x test
+    # Build only the app module variant we care about (avoids demo modules, reduces memory).
+    - ./gradlew :Signal-Android:assemblePlayProdDebug --no-daemon --console=plain -x lint -x test
 
 lintDebug:
   only:
