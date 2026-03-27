@@ -20,7 +20,7 @@ import org.thoughtcrime.securesms.recipients.RecipientId
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
-class StoryViewerPageReplyStateTest {
+class StoryViewerReplyStateRespectsAllowsRepliesTest {
 
   private val repository = mockk<StoryViewerPageRepository>(relaxed = true)
   private val testScheduler = TestScheduler()
