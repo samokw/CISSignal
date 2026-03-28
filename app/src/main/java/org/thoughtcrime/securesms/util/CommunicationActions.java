@@ -48,6 +48,8 @@ import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameLin
 import org.thoughtcrime.securesms.proxy.ProxyBottomSheetFragment;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientId;
+
+import com.google.firebase.analytics.FirebaseAnalytics;
 import org.thoughtcrime.securesms.service.webrtc.ActiveCallData;
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId;
 import org.thoughtcrime.securesms.sms.MessageSender;
@@ -425,6 +427,11 @@ public class CommunicationActions {
                .withPermanentDenialDialog(callContext.getContext().getString(R.string.ConversationActivity__to_call_signal_needs_access_to_your_microphone), null, R.string.ConversationActivity_allow_access_microphone, R.string.ConversationActivity__to_start_call, callContext.getFragmentManager())
                .onAnyDenied(() -> Toast.makeText(callContext.getContext(), R.string.ConversationActivity_signal_needs_microphone_access_voice_call, Toast.LENGTH_LONG).show())
                .onAllGranted(() -> {
+                 Bundle analyticsParams = new Bundle();
+                 analyticsParams.putString("call_type", "voice");
+                 analyticsParams.putBoolean("is_group", recipient.isGroup());
+                 SignalAnalytics.logEvent(callContext.getContext(), "call_started", analyticsParams);
+
                  AppDependencies.getSignalCallManager().startOutgoingAudioCall(recipient);
 
                  MessageSender.onMessageSent();
@@ -439,6 +446,12 @@ public class CommunicationActions {
   }
 
   private static void startVideoCallInternal(@NonNull CallContext callContext, @NonNull Recipient recipient, boolean fromCallLink) {
+    Bundle analyticsParams = new Bundle();
+    analyticsParams.putString("call_type", "video");
+    analyticsParams.putBoolean("is_group", recipient.isGroup());
+    analyticsParams.putBoolean("from_call_link", fromCallLink);
+    SignalAnalytics.logEvent(callContext.getContext(), "call_started", analyticsParams);
+
     AppDependencies.getSignalCallManager().startPreJoinCall(recipient);
 
     callContext.startActivity(
