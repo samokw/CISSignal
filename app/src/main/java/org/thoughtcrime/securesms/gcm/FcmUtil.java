@@ -13,6 +13,8 @@ import org.signal.core.util.logging.Log;
 
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public final class FcmUtil {
 
@@ -29,11 +31,13 @@ public final class FcmUtil {
     FirebaseApp.initializeApp(context);
 
     try {
-      token = Tasks.await(FirebaseMessaging.getInstance().getToken());
+      token = Tasks.await(FirebaseMessaging.getInstance().getToken(), 10, TimeUnit.SECONDS);
     } catch (InterruptedException e) {
       Log.w(TAG, "Was interrupted while waiting for the token.");
     } catch (ExecutionException e) {
       Log.w(TAG, "Failed to get the token.", e.getCause());
+    } catch (TimeoutException e) {
+      Log.w(TAG, "Timed out waiting for the FCM token.");
     }
 
     return Optional.ofNullable(TextUtils.isEmpty(token) ? null : token);

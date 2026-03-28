@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.signal.core.models.AccountEntropyPool
 import org.signal.core.models.MasterKey
 import org.signal.core.models.backup.MessageBackupKey
@@ -326,6 +327,19 @@ class RegistrationViewModel : ViewModel() {
       }
 
       if (!validSession.allowedToRequestCode) {
+        if (validSession.challengesRequested.isEmpty()) {
+          Log.w(TAG, "Not allowed to request code but no challenges listed. Clearing stale session and retrying.")
+          SignalStore.registration.sessionId = null
+          store.update { it.copy(sessionId = null) }
+          val freshSession = getOrCreateValidSession(context) ?: return@launch bail { Log.i(TAG, "Could not create fresh session.") }
+          if (freshSession.allowedToRequestCode) {
+            requestSmsCodeInternal(context, freshSession.sessionId, e164)
+            return@launch
+          }
+          Log.i(TAG, "Fresh session challenges: ${freshSession.challengesRequested.joinToString()}")
+          handleSessionStateResult(context, ChallengeRequired(freshSession.challengesRequested))
+          return@launch
+        }
         Log.i(TAG, "Not allowed to request code! Remaining challenges: ${validSession.challengesRequested.joinToString()}")
         handleSessionStateResult(context, ChallengeRequired(validSession.challengesRequested))
         return@launch
@@ -497,9 +511,23 @@ class RegistrationViewModel : ViewModel() {
       }
 
       Log.d(TAG, "Requesting push challenge token…")
-      val pushSubmissionResult = RegistrationRepository.requestAndVerifyPushToken(context, session.sessionId, e164, password)
-      Log.d(TAG, "Push challenge token submitted.", true)
-      handleSessionStateResult(context, pushSubmissionResult)
+      val pushSubmissionResult = withTimeoutOrNull(15_000L) {
+        RegistrationRepository.requestAndVerifyPushToken(context, session.sessionId, e164, password)
+      }
+
+      if (pushSubmissionResult != null) {
+        Log.d(TAG, "Push challenge token submitted.", true)
+        val success = handleSessionStateResult(context, pushSubmissionResult)
+        if (success) {
+          Log.d(TAG, "Push challenge accepted, requesting SMS code…")
+          requestSmsCode(context)
+        } else {
+          setInProgress(false)
+        }
+      } else {
+        Log.w(TAG, "Push challenge timed out, falling back to remaining challenges.")
+        setInProgress(false)
+      }
     }
   }
 

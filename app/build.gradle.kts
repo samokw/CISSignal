@@ -28,7 +28,6 @@ plugins {
   id("jacoco")
 //  id("com.android.application")
   id("com.google.gms.google-services")
-  id("com.google.firebase.firebase-perf")
 }
 
 apply(from = "static-ips.gradle.kts")
