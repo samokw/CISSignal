@@ -6,6 +6,7 @@
 package org.thoughtcrime.securesms.eventschedule
 
 import android.Manifest
+import android.util.Log
 import android.view.View
 import android.widget.DatePicker
 import android.widget.TimePicker
@@ -40,6 +41,7 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.testing.SignalActivityRule
 
 /**
@@ -61,9 +63,9 @@ class EventScheduleMeetingCreateFlowTest {
     )
   ).around(harness)
 
-  /** Matches list row text for [SignalActivityRule] seeded recipients (profile, username, or E164). */
+  /** Matches a single [SignalActivityRule] seeded recipient row (first buddy). */
   private val seededContactRowMatcher: Matcher<View> = hasDescendant(
-    withText(anyOf(containsString("Buddy"), containsString("e2e_buddy"), containsString("15555551")))
+    withText(anyOf(containsString("Buddy #0"), containsString("e2e_buddy_0"), containsString("15555551000")))
   )
 
   @Test
@@ -132,6 +134,7 @@ class EventScheduleMeetingCreateFlowTest {
   private fun waitUntilBuddyRowInPicker(timeoutMs: Long = 45_000L) {
     val deadline = System.currentTimeMillis() + timeoutMs
     var lastError: Throwable? = null
+    var diagDumped = false
     while (System.currentTimeMillis() < deadline) {
       try {
         contactPickerRecycler().perform(
@@ -140,10 +143,73 @@ class EventScheduleMeetingCreateFlowTest {
         return
       } catch (e: Throwable) {
         lastError = e
-        Thread.sleep(250)
+        if (!diagDumped) {
+          diagDumped = true
+          dumpDiagnostics()
+        }
+        Thread.sleep(500)
       }
     }
-    throw AssertionError("No harness contact row (Buddy / e2e_buddy / +15555551) in contact picker within ${timeoutMs}ms", lastError)
+    dumpDiagnostics()
+    throw AssertionError("No harness contact row (Buddy #0 / e2e_buddy_0 / +15555551000) in contact picker within ${timeoutMs}ms", lastError)
+  }
+
+  private fun dumpDiagnostics() {
+    val tag = "E2E_DIAG"
+    try {
+      val db = SignalDatabase.rawDatabase
+      db.rawQuery(
+        "SELECT _id, registered, profile_sharing, system_joined_name, profile_joined_name, username, blocked, hidden, group_id FROM recipient WHERE registered = 1 LIMIT 20",
+        null
+      ).use { cursor ->
+        Log.w(tag, "=== Registered recipients (${cursor.count} rows) ===")
+        while (cursor.moveToNext()) {
+          val id = cursor.getLong(0)
+          val reg = cursor.getInt(1)
+          val ps = cursor.getInt(2)
+          val sysName = cursor.getString(3)
+          val profName = cursor.getString(4)
+          val uname = cursor.getString(5)
+          val blocked = cursor.getInt(6)
+          val hidden = cursor.getInt(7)
+          val gid = cursor.getString(8)
+          Log.w(tag, "  id=$id reg=$reg ps=$ps sys='$sysName' prof='$profName' user='$uname' blk=$blocked hid=$hidden gid=$gid")
+        }
+      }
+
+      db.rawQuery(
+        "SELECT address, verified FROM identities LIMIT 20",
+        null
+      ).use { cursor ->
+        Log.w(tag, "=== Identities (${cursor.count} rows) ===")
+        while (cursor.moveToNext()) {
+          Log.w(tag, "  addr=${cursor.getString(0)} verified=${cursor.getInt(1)}")
+        }
+      }
+
+      db.rawQuery(
+        """SELECT _id FROM recipient WHERE
+           ((registered = 1 AND (NULLIF(system_joined_name, '') NOT NULL OR profile_sharing = 1) AND (username NOT NULL))
+           OR (aci IN (SELECT address FROM identities WHERE verified = 1)))
+           AND blocked = 0 AND hidden = 0 AND group_id IS NULL
+           LIMIT 20""",
+        null
+      ).use { cursor ->
+        Log.w(tag, "=== Contact query match count: ${cursor.count} ===")
+      }
+    } catch (e: Exception) {
+      Log.e(tag, "Diagnostic failed", e)
+    }
+
+    try {
+      InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        val activity = InstrumentationRegistry.getInstrumentation().run {
+          val field = javaClass.superclass.getDeclaredField("mActivities")
+          field.isAccessible = true
+          null
+        }
+      }
+    } catch (_: Exception) {}
   }
 
   private fun waitForFragmentIdle() {

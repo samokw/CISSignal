@@ -15,9 +15,11 @@ import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.thoughtcrime.securesms.SignalInstrumentationApplicationContext
+import android.content.ContentValues
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.IdentityTable
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.RestoreDecisionState
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -32,6 +34,7 @@ import org.thoughtcrime.securesms.registration.data.RegistrationData
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.testing.GroupTestingUtils.asMember
+import org.thoughtcrime.securesms.util.TextSecurePreferences
 import org.thoughtcrime.securesms.util.Util
 import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
 import org.whispersystems.signalservice.api.push.SignalServiceAddress
@@ -65,6 +68,8 @@ class SignalActivityRule(private val othersCount: Int = 4, private val createGro
   override fun before() {
     context = InstrumentationRegistry.getInstrumentation().targetContext
     self = setupSelf()
+
+    TextSecurePreferences.setHasSuccessfullyRetrievedDirectory(context, true)
 
     val setupOthers = setupOthers()
     others = setupOthers.first
@@ -152,6 +157,19 @@ class SignalActivityRule(private val othersCount: Int = 4, private val createGro
         IdentityTable.VerifiedStatus.VERIFIED
       )
       SignalDatabase.recipients.setUsername(recipientId, "e2e_buddy_$i")
+
+      val displayName = "Buddy #$i"
+      SignalDatabase.rawDatabase.update(
+        RecipientTable.TABLE_NAME,
+        ContentValues().apply {
+          put(RecipientTable.SYSTEM_JOINED_NAME, displayName)
+          put(RecipientTable.SYSTEM_GIVEN_NAME, "Buddy")
+          put(RecipientTable.SYSTEM_FAMILY_NAME, "#$i")
+        },
+        "${RecipientTable.ID} = ?",
+        arrayOf(recipientId.serialize())
+      )
+
       others += recipientId
       othersKeys += otherIdentity
     }

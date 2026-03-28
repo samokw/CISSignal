@@ -37,7 +37,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
         $DESCRIPTION TEXT DEFAULT NULL,
         $EVENT_DATE INTEGER NOT NULL,
         $EVENT_TIME INTEGER NOT NULL,
-        $LOCATION TEXT DEFAULT NULL
+        $LOCATION TEXT DEFAULT NULL,
+        $IS_MEETING INTEGER DEFAULT 0,
+        $MEETING_PARTICIPANTS TEXT DEFAULT NULL
       )
     """
   }
