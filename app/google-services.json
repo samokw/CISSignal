@@ -61,6 +61,25 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373583514024:android:1a2b3c4d5e6708090a1b2c3d",
+        "android_client_info": {
+          "package_name": "org.thoughtcrime.securesms.instrumentation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9xLHRyW-zAQkqIVKD90T0_zE--e0z5PQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"

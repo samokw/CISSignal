@@ -143,7 +143,15 @@ class SignalActivityRule(private val othersCount: Int = 4, private val createGro
       SignalDatabase.recipients.setProfileSharing(recipientId, true)
       SignalDatabase.recipients.markRegistered(recipientId, aci)
       val otherIdentity = IdentityKeyPair.generate()
-      AppDependencies.protocolStore.aci().saveIdentity(SignalProtocolAddress(aci.toString(), 1), otherIdentity.publicKey)
+      val protocolAddress = SignalProtocolAddress(aci.toString(), 1)
+      AppDependencies.protocolStore.aci().saveIdentity(protocolAddress, otherIdentity.publicKey)
+      SignalDatabase.identities.setVerified(
+        protocolAddress.name,
+        recipientId,
+        otherIdentity.publicKey,
+        IdentityTable.VerifiedStatus.VERIFIED
+      )
+      SignalDatabase.recipients.setUsername(recipientId, "e2e_buddy_$i")
       others += recipientId
       othersKeys += otherIdentity
     }

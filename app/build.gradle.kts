@@ -171,6 +171,11 @@ android {
       )
     }
     resources {
+      // mockk-agent-android + org.checkerframework:checker both ship a root-level MANIFEST.MF
+      pickFirsts += setOf(
+        "MANIFEST.MF",
+        "META-INF/MANIFEST.MF"
+      )
       excludes += setOf(
         "LICENSE.txt",
         "LICENSE",
@@ -283,9 +288,10 @@ android {
 
   buildTypes {
     getByName("debug") {
-      if (debugKeystorePropertiesProvider.orNull != null) {
-        signingConfig = signingConfigs["debug"]
-      }
+      // Always wire the debug signing config. When no `debug-keystore.properties` exists, this is
+      // still AGP's default debug keystore — leaving signingConfig unset has caused intermittent
+      // NPEs during :package* tasks on some setups.
+      signingConfig = signingConfigs.getByName("debug")
       isDefault = true
       isMinifyEnabled = false
       enableUnitTestCoverage = true

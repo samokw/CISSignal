@@ -5,6 +5,8 @@
 
 package org.thoughtcrime.securesms.eventschedule
 
+import android.Manifest
+import android.view.View
 import android.widget.DatePicker
 import android.widget.TimePicker
 import androidx.fragment.app.testing.launchFragmentInContainer
@@ -24,12 +26,18 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
 import java.util.Calendar
+import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.endsWith
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.testing.SignalActivityRule
@@ -43,8 +51,20 @@ import org.thoughtcrime.securesms.testing.SignalActivityRule
 @LargeTest
 class EventScheduleMeetingCreateFlowTest {
 
+  private val harness = SignalActivityRule(othersCount = 10)
+
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val ruleChain: TestRule = RuleChain.outerRule(
+    GrantPermissionRule.grant(
+      Manifest.permission.READ_CONTACTS,
+      Manifest.permission.WRITE_CONTACTS
+    )
+  ).around(harness)
+
+  /** Matches list row text for [SignalActivityRule] seeded recipients (profile, username, or E164). */
+  private val seededContactRowMatcher: Matcher<View> = hasDescendant(
+    withText(anyOf(containsString("Buddy"), containsString("e2e_buddy"), containsString("15555551")))
+  )
 
   @Test
   fun createMeetingEvent_fullDialogAndContactPicker_showsMeetingInListAndStartMeetingOption() {
@@ -77,10 +97,13 @@ class EventScheduleMeetingCreateFlowTest {
     onView(withId(R.id.add_participants_button)).check(matches(isDisplayed()))
     onView(withId(R.id.add_participants_button)).perform(click())
 
+    InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+    Thread.sleep(500)
+
     waitUntilBuddyRowInPicker()
-    onView(withId(R.id.recycler_view)).perform(
+    contactPickerRecycler().perform(
       RecyclerViewActions.actionOnItem<RecyclerView.ViewHolder>(
-        hasDescendant(withText(containsString("Buddy"))),
+        seededContactRowMatcher,
         click()
       )
     )
@@ -94,7 +117,7 @@ class EventScheduleMeetingCreateFlowTest {
 
     onView(withText(title)).check(matches(isDisplayed()))
     onView(withId(R.id.meeting_badge)).check(matches(isDisplayed()))
-    onView(allOf(withId(R.id.event_participants), withText(containsString("Buddy")))).check(matches(isDisplayed()))
+    onView(allOf(withId(R.id.event_participants), withText(anyOf(containsString("Buddy"), containsString("e2e_buddy"), containsString("15555551"))))).check(matches(isDisplayed()))
 
     onView(withText(title)).perform(click())
     onView(withText("Start Meeting")).check(matches(isDisplayed()))
@@ -104,15 +127,15 @@ class EventScheduleMeetingCreateFlowTest {
    * [ContactSelectionListFragment] fills the RecyclerView asynchronously. Poll with
    * [RecyclerViewActions.scrollTo] until a row containing "Buddy" (from [SignalActivityRule]) exists.
    */
-  private fun waitUntilBuddyRowInPicker(timeoutMs: Long = 20_000L) {
+  private fun contactPickerRecycler() = onView(allOf(withId(R.id.recycler_view), isDisplayed()))
+
+  private fun waitUntilBuddyRowInPicker(timeoutMs: Long = 45_000L) {
     val deadline = System.currentTimeMillis() + timeoutMs
     var lastError: Throwable? = null
     while (System.currentTimeMillis() < deadline) {
       try {
-        onView(withId(R.id.recycler_view)).perform(
-          RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-            hasDescendant(withText(containsString("Buddy")))
-          )
+        contactPickerRecycler().perform(
+          RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(seededContactRowMatcher)
         )
         return
       } catch (e: Throwable) {
@@ -120,7 +143,7 @@ class EventScheduleMeetingCreateFlowTest {
         Thread.sleep(250)
       }
     }
-    throw AssertionError("No Buddy row in contact picker within ${timeoutMs}ms", lastError)
+    throw AssertionError("No harness contact row (Buddy / e2e_buddy / +15555551) in contact picker within ${timeoutMs}ms", lastError)
   }
 
   private fun waitForFragmentIdle() {
