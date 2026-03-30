@@ -347,6 +347,7 @@ import org.thoughtcrime.securesms.util.MessageConstraintsUtil.isValidEditMessage
 import org.thoughtcrime.securesms.util.MessageUtil
 import org.thoughtcrime.securesms.util.PlayStoreUtil
 import org.thoughtcrime.securesms.util.RemoteConfig
+import org.thoughtcrime.securesms.util.SignalAnalytics
 import org.thoughtcrime.securesms.util.SignalLocalMetrics
 import org.thoughtcrime.securesms.util.TextSecurePreferences
 import org.thoughtcrime.securesms.util.ThemeUtil
@@ -640,6 +641,12 @@ class ConversationFragment :
     binding.root.setUseWindowTypes(args.conversationScreenType == ConversationScreenType.NORMAL && !resources.getWindowSizeClass().isSplitPane())
 
     disposables.bindTo(viewLifecycleOwner)
+
+    val recipientSnapshot = viewModel.recipientSnapshot
+    val openParams = android.os.Bundle().apply {
+      putBoolean("is_group", recipientSnapshot?.isGroup == true)
+    }
+    SignalAnalytics.logEvent(requireContext(), "conversation_opened", openParams)
 
     if (requireActivity() is ConversationActivity) {
       FullscreenHelper(requireActivity()).showSystemUI()
@@ -2257,6 +2264,15 @@ class ConversationFragment :
     }
 
     val metricId = viewModel.recipientSnapshot?.let { if (it.isGroup) SignalLocalMetrics.GroupMessageSend.start() else SignalLocalMetrics.IndividualMessageSend.start() }
+
+    val analyticsParams = android.os.Bundle().apply {
+      putBoolean("is_group", threadRecipient.isGroup)
+      putBoolean("has_attachment", slideDeck?.containsMediaSlide() == true)
+      putBoolean("has_quote", quote != null)
+      putBoolean("is_edit", messageToEdit != null)
+      putBoolean("is_scheduled", scheduledDate != -1L)
+    }
+    SignalAnalytics.logEvent(requireContext(), "message_sent", analyticsParams)
 
     val send: Completable = viewModel.sendMessage(
       metricId = metricId,

@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import org.thoughtcrime.securesms.util.SignalAnalytics;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.Toolbar;
@@ -234,6 +235,10 @@ public class AddGroupDetailsFragment extends LoggingFragment {
   }
 
   private void handleGroupCreateResultSuccess(@NonNull GroupCreateResult.Success success) {
+    Bundle analyticsParams = new Bundle();
+    analyticsParams.putInt("invited_members", success.getInvitedMembers().size());
+    SignalAnalytics.logEvent(requireContext(), "group_created", analyticsParams);
+
     callback.onGroupCreated(success.getGroupRecipient().getId(), success.getThreadId(), success.getInvitedMembers());
   }
 

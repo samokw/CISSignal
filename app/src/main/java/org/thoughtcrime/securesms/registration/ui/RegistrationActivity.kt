@@ -20,6 +20,7 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.registration.sms.SmsRetrieverReceiver
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
+import org.thoughtcrime.securesms.util.SignalAnalytics
 
 /**
  * Activity to hold the entire registration process.
@@ -59,6 +60,11 @@ class RegistrationActivity : BaseActivity() {
   }
 
   private fun handleSuccessfulVerify() {
+    val params = android.os.Bundle().apply {
+      putBoolean("is_reregister", sharedViewModel.isReregister)
+    }
+    SignalAnalytics.logEvent(this, "registration_complete", params)
+
     if (SignalStore.account.isPrimaryDevice && SignalStore.account.isMultiDevice) {
       SignalStore.misc.shouldShowLinkedDevicesReminder = sharedViewModel.isReregister
     }
