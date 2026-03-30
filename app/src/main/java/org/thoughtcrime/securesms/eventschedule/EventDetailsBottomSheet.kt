@@ -4,16 +4,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.Calendar
 
 /**
  * Bottom sheet displaying event details with action buttons.
@@ -38,7 +37,7 @@ class EventDetailsBottomSheet : BottomSheetDialogFragment() {
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    //I genuinely don't know why it shows an error but it works fine
+    // I genuinely don't know why it shows an error but it works fine
     val titleView = view.findViewById<TextView>(R.id.event_title)
     val dateView = view.findViewById<TextView>(R.id.event_date)
     val timeView = view.findViewById<TextView>(R.id.event_time)

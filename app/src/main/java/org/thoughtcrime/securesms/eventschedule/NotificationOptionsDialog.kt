@@ -8,7 +8,7 @@ import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 
-//selecting notification preferences
+// selecting notification preferences
 class NotificationOptionsDialog : BottomSheetDialogFragment() {
 
   private var onOptionSelected: ((NotificationOption) -> Unit)? = null

@@ -11,11 +11,9 @@ import androidx.core.content.ContextCompat
 import org.signal.core.util.logging.Log
 import java.util.concurrent.TimeUnit
 
-
 object EventNotificationManager {
 
   private val TAG = Log.tag(EventNotificationManager::class.java)
-
 
   fun hasNotificationPermission(context: Context): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

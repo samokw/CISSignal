@@ -1,5 +1,7 @@
 package org.thoughtcrime.securesms.eventschedule
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,8 +24,6 @@ import org.thoughtcrime.securesms.groups.GroupManager
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientId
 import org.thoughtcrime.securesms.util.CommunicationActions
-import android.Manifest
-import android.os.Build
 
 /**
  * Fragment for displaying the list of scheduled events.
