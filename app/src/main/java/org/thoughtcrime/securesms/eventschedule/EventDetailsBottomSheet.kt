@@ -54,7 +54,7 @@ class EventDetailsBottomSheet : BottomSheetDialogFragment() {
     val shareButton = view.findViewById<LinearLayout>(R.id.share_button)
 
     // Format date and time
-    val dateFormat = SimpleDateFormat("EEEE, MMMM d'st' yyyy", Locale.getDefault())
+    val dateFormat = SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault())
     val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
 
     titleView.text = event.title
