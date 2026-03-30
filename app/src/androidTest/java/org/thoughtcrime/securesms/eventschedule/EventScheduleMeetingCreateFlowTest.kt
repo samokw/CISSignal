@@ -30,7 +30,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiSelector
-import java.util.Calendar
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.anyOf
@@ -43,6 +42,7 @@ import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.testing.SignalActivityRule
+import java.util.Calendar
 
 /**
  * Multi-activity flow: create dialog, system date/time pickers, [PushContactSelectionActivity],
