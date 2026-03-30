@@ -29,6 +29,8 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
     const val LOCATION = "location"
     const val IS_MEETING = "is_meeting"
     const val MEETING_PARTICIPANTS = "meeting_participants"
+    const val NOTIFICATIONS_ENABLED = "notifications_enabled"
+    const val NOTIFICATION_SCHEDULED_ID = "notification_scheduled_id"
 
     const val CREATE_TABLE = """
       CREATE TABLE $TABLE_NAME (
@@ -37,7 +39,11 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
         $DESCRIPTION TEXT DEFAULT NULL,
         $EVENT_DATE INTEGER NOT NULL,
         $EVENT_TIME INTEGER NOT NULL,
-        $LOCATION TEXT DEFAULT NULL
+        $LOCATION TEXT DEFAULT NULL,
+        $IS_MEETING INTEGER DEFAULT 0,
+        $MEETING_PARTICIPANTS TEXT DEFAULT NULL,
+        $NOTIFICATIONS_ENABLED INTEGER DEFAULT 0,
+        $NOTIFICATION_SCHEDULED_ID INTEGER DEFAULT 0
       )
     """
   }
@@ -51,7 +57,7 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
     }
 
     return readableDatabase
-      .select(ID, TITLE, DESCRIPTION, EVENT_DATE, EVENT_TIME, LOCATION, IS_MEETING, MEETING_PARTICIPANTS)
+      .select(ID, TITLE, DESCRIPTION, EVENT_DATE, EVENT_TIME, LOCATION, IS_MEETING, MEETING_PARTICIPANTS, NOTIFICATIONS_ENABLED, NOTIFICATION_SCHEDULED_ID)
       .from(TABLE_NAME)
       .orderBy(orderClause)
       .run()
@@ -65,7 +71,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
           description = cursor.requireString(DESCRIPTION) ?: "",
           isMeeting = cursor.requireInt(IS_MEETING) != 0,
           participantIds = cursor.requireString(MEETING_PARTICIPANTS)
-            ?.split(",")?.filter { it.isNotEmpty() } ?: emptyList()
+            ?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
+          notificationsEnabled = cursor.requireInt(NOTIFICATIONS_ENABLED) != 0,
+          notificationScheduledId = cursor.requireInt(NOTIFICATION_SCHEDULED_ID)
         )
       }
   }
@@ -80,7 +88,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
         EVENT_TIME to event.time,
         LOCATION to event.location,
         IS_MEETING to if (event.isMeeting) 1 else 0,
-        MEETING_PARTICIPANTS to event.participantIds.joinToString(",").ifEmpty { null }
+        MEETING_PARTICIPANTS to event.participantIds.joinToString(",").ifEmpty { null },
+        NOTIFICATIONS_ENABLED to if (event.notificationsEnabled) 1 else 0,
+        NOTIFICATION_SCHEDULED_ID to event.notificationScheduledId
       )
       .run()
   }
@@ -93,7 +103,9 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
       EVENT_TIME to event.time,
       LOCATION to event.location,
       IS_MEETING to if (event.isMeeting) 1 else 0,
-      MEETING_PARTICIPANTS to event.participantIds.joinToString(",").ifEmpty { null }
+      MEETING_PARTICIPANTS to event.participantIds.joinToString(",").ifEmpty { null },
+      NOTIFICATIONS_ENABLED to if (event.notificationsEnabled) 1 else 0,
+      NOTIFICATION_SCHEDULED_ID to event.notificationScheduledId
     )
     return writableDatabase.update(TABLE_NAME, values, "$ID = ?", arrayOf(event.id.toString()))
   }

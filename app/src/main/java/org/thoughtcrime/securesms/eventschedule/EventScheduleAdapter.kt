@@ -12,6 +12,7 @@ import org.thoughtcrime.securesms.recipients.RecipientId
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Calendar
 
 class EventScheduleAdapter(
   private val onEventClickListener: OnEventClickListener? = null
@@ -53,7 +54,17 @@ class EventScheduleAdapter(
     fun bind(event: Event, clickListener: OnEventClickListener?) {
       titleText.text = event.title
       dateText.text = dateFormat.format(Date(event.date))
-      timeText.text = timeFormat.format(Date(event.time))
+
+      val calendar = java.util.Calendar.getInstance()
+      calendar.timeInMillis = event.date
+      calendar.set(java.util.Calendar.HOUR_OF_DAY, 0)
+      calendar.set(java.util.Calendar.MINUTE, 0)
+      calendar.set(java.util.Calendar.SECOND, 0)
+      calendar.set(java.util.Calendar.MILLISECOND, 0)
+
+      val fullEventTime = calendar.timeInMillis + event.time
+
+      timeText.text = timeFormat.format(Date(fullEventTime))
       meetingBadge.isVisible = event.isMeeting
 
       val displayText = event.location.ifBlank { event.description }

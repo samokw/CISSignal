@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@color/signal_colorBackground">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/NotificationOptions_title"
+        android:textAppearance="@style/Signal.Text.TitleMedium"
+        android:textColor="@color/signal_colorOnSurface"
+        android:paddingBottom="16dp"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/allow_all_events"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/NotificationOptions_allow_all"
+        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textColor="@color/signal_colorOnSurface"
+        android:padding="16dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <TextView
+        android:id="@+id/allow_this_event"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/NotificationOptions_allow_this"
+        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textColor="@color/signal_colorOnSurface"
+        android:padding="16dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <TextView
+        android:id="@+id/not_now"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/NotificationOptions_not_now"
+        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textColor="@color/signal_colorOnSurface"
+        android:padding="16dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true" />
+
+</LinearLayout>

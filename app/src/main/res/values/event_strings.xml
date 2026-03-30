@@ -26,4 +26,26 @@
 
     <!-- ItemEventCard -->
     <string name="ItemEventCard_meeting_badge">Meeting</string>
+
+    <!-- Notification options popup -->
+    <string name="NotificationOptions_title">Turn on Notifications</string>
+    <string name="NotificationOptions_allow_all">Allow all events</string>
+    <string name="NotificationOptions_allow_this">Allow this event only</string>
+    <string name="NotificationOptions_not_now">Not now</string>
+
+    <!-- EventDetails -->
+    <string name="EventDetails_date">Date</string>
+    <string name="EventDetails_time">Time</string>
+    <string name="EventDetails_location">Location</string>
+    <string name="EventDetails_notes">Notes</string>
+    <string name="EventDetails_notify">Notify</string>
+    <string name="EventDetails_edit">Edit</string>
+    <string name="EventDetails_delete">Delete</string>
+    <string name="EventDetails_share">Share</string>
+    <string name="EventDetails_start_meeting">Meeting</string>
+    <string name="EventDetails_notification_button">Turn on notifications</string>
+    <string name="EventDetails_edit_button">Edit event</string>
+    <string name="EventDetails_delete_button">Delete event</string>
+    <string name="EventDetails_share_button">Share event</string>
+    <string name="EventDetails_start_meeting_button">Start meeting</string>
 </resources>

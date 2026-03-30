@@ -1570,6 +1570,11 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".eventschedule.EventNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <!-- ======================================= -->
         <!-- Providers                               -->
         <!-- ======================================= -->

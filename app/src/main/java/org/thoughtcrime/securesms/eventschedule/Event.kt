@@ -11,5 +11,7 @@ data class Event(
   val location: String = "",
   val description: String = "",
   val isMeeting: Boolean = false,
-  val participantIds: List<String> = emptyList()
+  val participantIds: List<String> = emptyList(),
+  val notificationsEnabled: Boolean = false,
+  val notificationScheduledId: Int = 0 // stores notification id
 )
