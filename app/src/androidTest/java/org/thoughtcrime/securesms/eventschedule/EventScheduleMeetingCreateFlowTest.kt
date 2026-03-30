@@ -6,7 +6,6 @@
 package org.thoughtcrime.securesms.eventschedule
 
 import android.Manifest
-import android.util.Log
 import android.view.View
 import android.widget.DatePicker
 import android.widget.TimePicker
@@ -29,6 +28,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiSelector
 import java.util.Calendar
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
@@ -41,13 +42,14 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.testing.SignalActivityRule
 
 /**
  * Multi-activity flow: create dialog, system date/time pickers, [PushContactSelectionActivity],
- * then assert persisted meeting event UI. Contact list loads asynchronously; we poll with
- * [RecyclerViewActions.scrollTo] until a harness "Buddy" row exists (see [waitUntilBuddyRowInPicker]).
+ * then assert persisted meeting event UI and attempt to start the call.
+ *
+ * Contact list loads asynchronously; we poll with [RecyclerViewActions.scrollTo] until a harness
+ * "Buddy" row exists (see [waitUntilBuddyRowInPicker]).
  */
 @RunWith(AndroidJUnit4::class)
 @LargeTest
@@ -59,7 +61,9 @@ class EventScheduleMeetingCreateFlowTest {
   val ruleChain: TestRule = RuleChain.outerRule(
     GrantPermissionRule.grant(
       Manifest.permission.READ_CONTACTS,
-      Manifest.permission.WRITE_CONTACTS
+      Manifest.permission.WRITE_CONTACTS,
+      Manifest.permission.CAMERA,
+      Manifest.permission.RECORD_AUDIO
     )
   ).around(harness)
 
@@ -80,6 +84,8 @@ class EventScheduleMeetingCreateFlowTest {
     scenario.moveToState(Lifecycle.State.RESUMED)
     waitForFragmentIdle()
 
+    // --- Create event dialog ---
+
     onView(withId(R.id.add_event_button)).perform(click())
     onView(withId(R.id.event_title_input)).perform(typeText(title), closeSoftKeyboard())
 
@@ -94,6 +100,8 @@ class EventScheduleMeetingCreateFlowTest {
       PickerActions.setTime(14, 30)
     )
     onView(withText(android.R.string.ok)).perform(click())
+
+    // --- Enable meeting & pick a participant ---
 
     onView(withId(R.id.meeting_switch)).perform(click())
     onView(withId(R.id.add_participants_button)).check(matches(isDisplayed()))
@@ -113,6 +121,8 @@ class EventScheduleMeetingCreateFlowTest {
 
     waitForFragmentIdle()
 
+    // --- Submit & verify persisted event ---
+
     onView(withText("Submit")).perform(click())
 
     waitForListRefreshAfterSave()
@@ -121,20 +131,44 @@ class EventScheduleMeetingCreateFlowTest {
     onView(withId(R.id.meeting_badge)).check(matches(isDisplayed()))
     onView(allOf(withId(R.id.event_participants), withText(anyOf(containsString("Buddy"), containsString("e2e_buddy"), containsString("15555551"))))).check(matches(isDisplayed()))
 
+    // --- Open options & start meeting ---
+
     onView(withText(title)).perform(click())
     onView(withText("Start Meeting")).check(matches(isDisplayed()))
+    onView(withText("Start Meeting")).perform(click())
+
+    // Group creation falls back to direct call; wait for the async coroutine.
+    Thread.sleep(3000)
+
+    // Signal shows its own permission rationale dialog before the system one.
+    // GrantPermissionRule already granted CAMERA + RECORD_AUDIO at the system level,
+    // so we just need to tap through Signal's "Continue" button if it appears.
+    try {
+      onView(withText("Continue")).perform(click())
+      Thread.sleep(1000)
+    } catch (_: Throwable) {
+      // Dialog may not appear if permissions were already acknowledged.
+    }
+
+    // The pre-join screen is Compose-based; use UiAutomator to tap "Start Call".
+    Thread.sleep(2000)
+    val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    val startCallButton = device.findObject(UiSelector().textContains("Start Call"))
+    check(startCallButton.waitForExists(5000)) { "Start Call button not found on pre-join screen" }
+    startCallButton.click()
+
+    Thread.sleep(2000)
   }
 
   /**
    * [ContactSelectionListFragment] fills the RecyclerView asynchronously. Poll with
-   * [RecyclerViewActions.scrollTo] until a row containing "Buddy" (from [SignalActivityRule]) exists.
+   * [RecyclerViewActions.scrollTo] until a row containing "Buddy #0" exists.
    */
   private fun contactPickerRecycler() = onView(allOf(withId(R.id.recycler_view), isDisplayed()))
 
   private fun waitUntilBuddyRowInPicker(timeoutMs: Long = 45_000L) {
     val deadline = System.currentTimeMillis() + timeoutMs
     var lastError: Throwable? = null
-    var diagDumped = false
     while (System.currentTimeMillis() < deadline) {
       try {
         contactPickerRecycler().perform(
@@ -143,73 +177,10 @@ class EventScheduleMeetingCreateFlowTest {
         return
       } catch (e: Throwable) {
         lastError = e
-        if (!diagDumped) {
-          diagDumped = true
-          dumpDiagnostics()
-        }
         Thread.sleep(500)
       }
     }
-    dumpDiagnostics()
     throw AssertionError("No harness contact row (Buddy #0 / e2e_buddy_0 / +15555551000) in contact picker within ${timeoutMs}ms", lastError)
-  }
-
-  private fun dumpDiagnostics() {
-    val tag = "E2E_DIAG"
-    try {
-      val db = SignalDatabase.rawDatabase
-      db.rawQuery(
-        "SELECT _id, registered, profile_sharing, system_joined_name, profile_joined_name, username, blocked, hidden, group_id FROM recipient WHERE registered = 1 LIMIT 20",
-        null
-      ).use { cursor ->
-        Log.w(tag, "=== Registered recipients (${cursor.count} rows) ===")
-        while (cursor.moveToNext()) {
-          val id = cursor.getLong(0)
-          val reg = cursor.getInt(1)
-          val ps = cursor.getInt(2)
-          val sysName = cursor.getString(3)
-          val profName = cursor.getString(4)
-          val uname = cursor.getString(5)
-          val blocked = cursor.getInt(6)
-          val hidden = cursor.getInt(7)
-          val gid = cursor.getString(8)
-          Log.w(tag, "  id=$id reg=$reg ps=$ps sys='$sysName' prof='$profName' user='$uname' blk=$blocked hid=$hidden gid=$gid")
-        }
-      }
-
-      db.rawQuery(
-        "SELECT address, verified FROM identities LIMIT 20",
-        null
-      ).use { cursor ->
-        Log.w(tag, "=== Identities (${cursor.count} rows) ===")
-        while (cursor.moveToNext()) {
-          Log.w(tag, "  addr=${cursor.getString(0)} verified=${cursor.getInt(1)}")
-        }
-      }
-
-      db.rawQuery(
-        """SELECT _id FROM recipient WHERE
-           ((registered = 1 AND (NULLIF(system_joined_name, '') NOT NULL OR profile_sharing = 1) AND (username NOT NULL))
-           OR (aci IN (SELECT address FROM identities WHERE verified = 1)))
-           AND blocked = 0 AND hidden = 0 AND group_id IS NULL
-           LIMIT 20""",
-        null
-      ).use { cursor ->
-        Log.w(tag, "=== Contact query match count: ${cursor.count} ===")
-      }
-    } catch (e: Exception) {
-      Log.e(tag, "Diagnostic failed", e)
-    }
-
-    try {
-      InstrumentationRegistry.getInstrumentation().runOnMainSync {
-        val activity = InstrumentationRegistry.getInstrumentation().run {
-          val field = javaClass.superclass.getDeclaredField("mActivities")
-          field.isAccessible = true
-          null
-        }
-      }
-    } catch (_: Exception) {}
   }
 
   private fun waitForFragmentIdle() {

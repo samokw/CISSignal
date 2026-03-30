@@ -691,6 +691,7 @@ dependencies {
   androidTestImplementation(testLibs.espresso.contrib) {
     exclude(group = "com.google.protobuf", module = "protobuf-lite")
   }
+  androidTestImplementation("androidx.test.uiautomator:uiautomator:2.2.0")
   androidTestImplementation(testLibs.androidx.test.core)
   androidTestImplementation(testLibs.androidx.test.core.ktx)
   androidTestImplementation(testLibs.androidx.test.ext.junit.ktx)
