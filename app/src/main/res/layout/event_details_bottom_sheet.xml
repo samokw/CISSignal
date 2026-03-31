@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@color/signal_colorBackground">
+
+    <TextView
+        android:id="@+id/event_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/Signal.Text.TitleLarge"
+        android:textColor="@color/signal_colorOnSurface"
+        android:textStyle="bold"
+        android:paddingBottom="16dp"
+        tools:text="Emily's 27th Birthday" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/EventDetails_date"
+            android:textAppearance="@style/Signal.Text.LabelMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/event_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textColor="@color/signal_colorOnSurface"
+            tools:text="Saturday, February 21st 2026" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/EventDetails_time"
+            android:textAppearance="@style/Signal.Text.LabelMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/event_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textColor="@color/signal_colorOnSurface"
+            tools:text="7:00 pm" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/location_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/EventDetails_location"
+            android:textAppearance="@style/Signal.Text.LabelMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/event_location"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textColor="@color/signal_colorOnSurface"
+            tools:text="Jimmy Jazz" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/notes_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/EventDetails_notes"
+            android:textAppearance="@style/Signal.Text.LabelMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/event_notes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textColor="@color/signal_colorOnSurface"
+            tools:text="Bring a present!" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingTop="8dp">
+
+        <LinearLayout
+            android:id="@+id/notification_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:id="@+id/notification_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/symbol_bell_24"
+                android:contentDescription="@string/EventDetails_notification_button"
+                app:tint="@color/signal_colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/EventDetails_notify"
+                android:textAppearance="@style/Signal.Text.LabelSmall"
+                android:textColor="@color/signal_colorOnSurface" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/meeting_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackground"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/symbol_video_24"
+                android:contentDescription="@string/EventDetails_start_meeting_button"
+                app:tint="@color/signal_colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/EventDetails_start_meeting"
+                android:textAppearance="@style/Signal.Text.LabelSmall"
+                android:textColor="@color/signal_colorOnSurface" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/edit_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/symbol_edit_24"
+                android:contentDescription="@string/EventDetails_edit_button"
+                app:tint="@color/signal_colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/EventDetails_edit"
+                android:textAppearance="@style/Signal.Text.LabelSmall"
+                android:textColor="@color/signal_colorOnSurface" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/delete_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/symbol_trash_24"
+                android:contentDescription="@string/EventDetails_delete_button"
+                app:tint="@color/signal_colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/EventDetails_delete"
+                android:textAppearance="@style/Signal.Text.LabelSmall"
+                android:textColor="@color/signal_colorOnSurface" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/share_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/symbol_forward_24"
+                android:contentDescription="@string/EventDetails_share_button"
+                app:tint="@color/signal_colorOnSurface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/EventDetails_share"
+                android:textAppearance="@style/Signal.Text.LabelSmall"
+                android:textColor="@color/signal_colorOnSurface" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

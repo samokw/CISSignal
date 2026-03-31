@@ -2,6 +2,7 @@ package org.thoughtcrime.securesms.stories.viewer.views
 
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -49,6 +50,7 @@ class StoryViewsFragment :
     val emptyNotice: View = requireView().findViewById(R.id.empty_notice)
     val disabledNotice: View = requireView().findViewById(R.id.disabled_notice)
     val disabledButton: View = requireView().findViewById(R.id.disabled_button)
+    val reactionCount: TextView = requireView().findViewById(R.id.reaction_count)
 
     disabledButton.setOnClickListener {
       startActivity(StorySettingsActivity.getIntent(requireContext()))
@@ -60,6 +62,13 @@ class StoryViewsFragment :
       emptyNotice.visible = it.loadState == StoryViewsState.LoadState.READY && it.views.isEmpty()
       disabledNotice.visible = it.loadState == StoryViewsState.LoadState.DISABLED
       recyclerView?.visible = it.loadState == StoryViewsState.LoadState.READY
+      if (it.loadState == StoryViewsState.LoadState.READY && it.views.isNotEmpty()) {
+        val reactionTotal = it.views.count { view -> !view.reactionEmoji.isNullOrEmpty() }
+        reactionCount.text = getString(R.string.StoryViewsFragment__reactions_count, reactionTotal)
+        reactionCount.visible = true
+      } else {
+        reactionCount.visible = false
+      }
       adapter.submitList(getConfiguration(it).toMappingModelList())
     }
   }

@@ -103,7 +103,7 @@
             android:resource="@xml/automotive_app_desc" />
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
-            android:value="true" />
+            android:value="false" />
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
@@ -1569,6 +1569,11 @@
                 <action android:name="org.thoughtcrime.securesms.service.webrtc.ActiveCallAction.HANGUP" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".eventschedule.EventNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
 
         <!-- ======================================= -->
         <!-- Providers                               -->
