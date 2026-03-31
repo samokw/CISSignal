@@ -3370,8 +3370,22 @@ class ConversationFragment :
     }
 
     override fun onItemDoubleClick(item: MultiselectPart) {
-      Log.d(TAG, "onItemDoubleClick")
-      onDoubleTapToEdit(item.conversationMessage)
+      val messageRecord = item.conversationMessage.messageRecord
+      val recipient = viewModel.recipientSnapshot ?: return
+
+      if (messageRecord.isValidReactionTarget() &&
+        !recipient.isBlocked &&
+        !viewModel.hasMessageRequestState &&
+        (!recipient.isGroup || recipient.isActiveGroup) &&
+        !recipient.isReleaseNotes &&
+        adapter.selectedItems.isEmpty()
+      ) {
+        // Give haptic feedback after double tap
+        binding.conversationItemRecycler.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+
+        // Toggles heart reaction
+        disposables += viewModel.updateReaction(messageRecord, "❤️").subscribe()
+      }
     }
 
     private fun onDoubleTapToEdit(conversationMessage: ConversationMessage) {
