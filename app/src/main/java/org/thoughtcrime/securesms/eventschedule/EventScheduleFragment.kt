@@ -244,17 +244,26 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
     viewLifecycleOwner.lifecycleScope.launch {
       try {
         val recipientIds = event.participantIds.map { RecipientId.from(it) }.toSet()
-        val groupRecipient = withContext(Dispatchers.IO) {
-          val result = GroupManager.createGroup(
-            requireContext(),
-            recipientIds,
-            null,
-            event.title,
-            0
-          )
-          Recipient.resolved(result.groupRecipient.id)
+
+        val callRecipient = try {
+          withContext(Dispatchers.IO) {
+            val result = GroupManager.createGroup(
+              requireContext(),
+              recipientIds,
+              null,
+              event.title,
+              0
+            )
+            Recipient.resolved(result.groupRecipient.id)
+          }
+        } catch (groupErr: Exception) {
+          Log.w(TAG, "Group creation failed, falling back to direct call", groupErr)
+          withContext(Dispatchers.IO) {
+            Recipient.resolved(recipientIds.first())
+          }
         }
-        CommunicationActions.startVideoCall(requireActivity(), groupRecipient) {
+
+        CommunicationActions.startVideoCall(requireActivity(), callRecipient) {
           Toast.makeText(requireContext(), "You are already in a call", Toast.LENGTH_SHORT).show()
         }
       } catch (e: Exception) {
