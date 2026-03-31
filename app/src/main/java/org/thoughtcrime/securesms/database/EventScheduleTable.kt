@@ -52,8 +52,8 @@ class EventScheduleTable(context: Context?, databaseHelper: SignalDatabase?) : D
     val orderClause = when (sortOption) {
       EventSortOption.DATE_EARLIEST -> "$EVENT_DATE ASC, $EVENT_TIME ASC"
       EventSortOption.DATE_LATEST -> "$EVENT_DATE DESC, $EVENT_TIME DESC"
-      EventSortOption.TITLE_AZ -> "$TITLE ASC"
-      EventSortOption.TITLE_ZA -> "$TITLE DESC"
+      EventSortOption.TITLE_AZ -> "$TITLE COLLATE NOCASE ASC"
+      EventSortOption.TITLE_ZA -> "$TITLE COLLATE NOCASE DESC"
     }
 
     return readableDatabase
