@@ -95,8 +95,16 @@ class CreateEventDialog(
       val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
       dateSelector.text = dateFormat.format(event.date)
 
+      val calendar = Calendar.getInstance()
+      calendar.timeInMillis = event.date
+      calendar.set(Calendar.HOUR_OF_DAY, 0)
+      calendar.set(Calendar.MINUTE, 0)
+      calendar.set(Calendar.SECOND, 0)
+      calendar.set(Calendar.MILLISECOND, 0)
+      val fullEventTime = calendar.timeInMillis + event.time
+
       val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
-      timeSelector.text = timeFormat.format(event.time)
+      timeSelector.text = timeFormat.format(fullEventTime)
 
       if (event.isMeeting) {
         meetingSwitch.isChecked = true
@@ -162,11 +170,11 @@ class CreateEventDialog(
       requireContext(),
       { _, year, month, dayOfMonth ->
         val newCalendar = Calendar.getInstance()
-        newCalendar.set(year, month, dayOfMonth)
+        newCalendar.set(year, month, dayOfMonth, 0, 0, 0)
+        newCalendar.set(Calendar.MILLISECOND, 0)
         selectedDate = newCalendar.timeInMillis
         hasSelectedDate = true
 
-        // Updating the display
         val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
         dateSelector.text = dateFormat.format(selectedDate)
       },
@@ -177,25 +185,25 @@ class CreateEventDialog(
   }
 
   private fun showTimePicker() {
-    val calendar = Calendar.getInstance()
-    calendar.timeInMillis = selectedTime
+    val hours = (selectedTime / (60 * 60 * 1000)).toInt()
+    val minutes = ((selectedTime % (60 * 60 * 1000)) / (60 * 1000)).toInt()
 
     TimePickerDialog(
       requireContext(),
       { _, hourOfDay, minute ->
-        val newCalendar = Calendar.getInstance()
-        newCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
-        newCalendar.set(Calendar.MINUTE, minute)
-        selectedTime = newCalendar.timeInMillis
+        selectedTime = (hourOfDay * 60 * 60 * 1000L) + (minute * 60 * 1000L)
         hasSelectedTime = true
 
-        // Updating the display
+        // For display purposes
+        val displayCalendar = Calendar.getInstance()
+        displayCalendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
+        displayCalendar.set(Calendar.MINUTE, minute)
         val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
-        timeSelector.text = timeFormat.format(selectedTime)
+        timeSelector.text = timeFormat.format(displayCalendar.time)
       },
-      calendar.get(Calendar.HOUR_OF_DAY),
-      calendar.get(Calendar.MINUTE),
-      false // 12-hour format
+      hours,
+      minutes,
+      false
     ).show()
   }
 

@@ -1,5 +1,7 @@
 package org.thoughtcrime.securesms.eventschedule
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -139,22 +141,103 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   }
 
   private fun showEventOptionsDialog(event: Event) {
-    val options = if (event.isMeeting) {
-      arrayOf("Edit", "Delete", "Share", "Start Meeting")
-    } else {
-      arrayOf("Edit", "Delete", "Share")
+    val bottomSheet = EventDetailsBottomSheet.create(
+      event = event,
+      onEdit = { showEditEventDialog(it) },
+      onDelete = { confirmDeleteEvent(it) },
+      onShare = { shareEvent(it) },
+      onNotification = { handleNotificationClick(it) },
+      onMeeting = { startMeeting(it) }
+    )
+    bottomSheet.show(childFragmentManager, EventDetailsBottomSheet.TAG)
+  }
+
+  private fun handleNotificationClick(event: Event) {
+    if (!EventNotificationManager.hasNotificationPermission(requireContext())) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        requestPermissions(
+          arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+          NOTIFICATION_PERMISSION_REQUEST_CODE
+        )
+        return
+      }
     }
-    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-      .setTitle(event.title)
-      .setItems(options) { _, which ->
-        when {
-          which == 0 -> showEditEventDialog(event)
-          which == 1 -> confirmDeleteEvent(event)
-          which == 2 -> shareEvent(event)
-          which == 3 && event.isMeeting -> startMeeting(event)
+
+    // Show notification options dialog
+    val dialog = NotificationOptionsDialog.create { option ->
+      when (option) {
+        NotificationOption.ALLOW_ALL_EVENTS -> {
+          enableNotificationsForAllEvents()
+        }
+        NotificationOption.ALLOW_THIS_EVENT -> {
+          enableNotificationForEvent(event)
+        }
+        NotificationOption.NOT_NOW -> {
+          // if user declined
         }
       }
-      .show()
+    }
+    dialog.show(childFragmentManager, NotificationOptionsDialog.TAG)
+  }
+
+  private fun enableNotificationsForAllEvents() {
+    viewLifecycleOwner.lifecycleScope.launch {
+      try {
+        val events = withContext(Dispatchers.IO) {
+          SignalDatabase.eventSchedule.getAllEvents()
+        }
+
+        withContext(Dispatchers.IO) {
+          events.forEach { event ->
+            val notificationId = EventNotificationManager.scheduleNotification(requireContext(), event)
+            val updatedEvent = event.copy(
+              notificationsEnabled = true,
+              notificationScheduledId = notificationId
+            )
+            SignalDatabase.eventSchedule.updateEvent(updatedEvent)
+          }
+        }
+
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Notifications enabled for all events", Toast.LENGTH_SHORT).show()
+        }
+        loadEvents()
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed to enable notifications for all events", e)
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Failed to enable notifications", Toast.LENGTH_SHORT).show()
+        }
+      }
+    }
+  }
+
+  private fun enableNotificationForEvent(event: Event) {
+    viewLifecycleOwner.lifecycleScope.launch {
+      try {
+        val notificationId = withContext(Dispatchers.IO) {
+          EventNotificationManager.scheduleNotification(requireContext(), event)
+        }
+
+        val updatedEvent = event.copy(
+          notificationsEnabled = true,
+          notificationScheduledId = notificationId
+        )
+
+        withContext(Dispatchers.IO) {
+          SignalDatabase.eventSchedule.updateEvent(updatedEvent)
+        }
+
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Notification enabled for ${event.title}", Toast.LENGTH_SHORT).show()
+        }
+        loadEvents()
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed to enable notification", e)
+        if (isAdded) {
+          Toast.makeText(requireContext(), "Failed to enable notification", Toast.LENGTH_SHORT).show()
+        }
+      }
+    }
   }
 
   private fun startMeeting(event: Event) {
@@ -229,5 +312,6 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
 
   companion object {
     private val TAG = Log.tag(EventScheduleFragment::class)
+    private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1001
   }
 }
