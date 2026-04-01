@@ -1,6 +1,8 @@
 package org.thoughtcrime.securesms.eventschedule
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 
@@ -16,7 +18,7 @@ class EventTest {
       id = 1,
       title = "Test Event",
       date = calendar.timeInMillis,
-      time = 12 * 60 * 60 * 1000L,//noon
+      time = 12 * 60 * 60 * 1000L, // noon
       location = "Test Location",
       description = "Test Description"
     )
@@ -35,7 +37,7 @@ class EventTest {
       id = 1,
       title = "Test Event",
       date = calendar.timeInMillis,
-      time = 12 * 60 * 60 * 1000L,//noon
+      time = 12 * 60 * 60 * 1000L, // noon
       location = "",
       description = "",
       notificationsEnabled = true,
@@ -56,7 +58,7 @@ class EventTest {
       id = 1,
       title = "Test Event",
       date = calendar.timeInMillis,
-      time = 12 * 60 * 60 * 1000L,//noon
+      time = 12 * 60 * 60 * 1000L, // noon
       location = "",
       description = "",
       notificationsEnabled = false,
@@ -85,7 +87,7 @@ class EventTest {
       id = 1,
       title = "Team Meeting",
       date = calendar.timeInMillis,
-      time = 12 * 60 * 60 * 1000L,//noon
+      time = 12 * 60 * 60 * 1000L, // noon
       location = "",
       description = "",
       isMeeting = true,

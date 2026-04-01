@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.eventschedule
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
