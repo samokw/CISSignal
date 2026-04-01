@@ -197,4 +197,82 @@ class EventScheduleTableTest {
     assertThat(deletedRows).isEqualTo(1)
     assertThat(remainingTitles).containsExactly("Keep Me")
   }
+
+  @Test
+  fun `insertEvent persists isMeeting flag as true`() {
+    SignalDatabase.eventSchedule.insertEvent(
+      Event(title = "Sprint Planning", date = 1_735_000_000_000L, time = 1_735_000_100_000L, isMeeting = true)
+    )
+
+    val inserted = SignalDatabase.eventSchedule.getAllEvents().single()
+
+    assertThat(inserted.isMeeting).isEqualTo(true)
+  }
+
+  @Test
+  fun `insertEvent persists participant IDs`() {
+    SignalDatabase.eventSchedule.insertEvent(
+      Event(
+        title = "Team Sync",
+        date = 1_735_000_000_000L,
+        time = 1_735_000_100_000L,
+        isMeeting = true,
+        participantIds = listOf("1", "2", "3")
+      )
+    )
+
+    val inserted = SignalDatabase.eventSchedule.getAllEvents().single()
+
+    assertThat(inserted.participantIds).isEqualTo(listOf("1", "2", "3"))
+  }
+
+  @Test
+  fun `insertEvent with isMeeting false stores empty participantIds`() {
+    SignalDatabase.eventSchedule.insertEvent(
+      Event(title = "Standup", date = 1_735_000_000_000L, time = 1_735_000_100_000L)
+    )
+
+    val inserted = SignalDatabase.eventSchedule.getAllEvents().single()
+
+    assertThat(inserted.isMeeting).isEqualTo(false)
+    assertThat(inserted.participantIds).isEqualTo(emptyList<String>())
+  }
+
+  @Test
+  fun `updateEvent can toggle isMeeting from false to true with participants`() {
+    val id = SignalDatabase.eventSchedule.insertEvent(
+      Event(title = "Retrospective", date = 1_735_000_000_000L, time = 1_735_000_100_000L)
+    )
+
+    SignalDatabase.eventSchedule.updateEvent(
+      Event(id = id, title = "Retrospective", date = 1_735_000_000_000L, time = 1_735_000_100_000L, isMeeting = true, participantIds = listOf("5"))
+    )
+
+    val updated = SignalDatabase.eventSchedule.getAllEvents().single()
+
+    assertThat(updated.isMeeting).isEqualTo(true)
+    assertThat(updated.participantIds).isEqualTo(listOf("5"))
+  }
+
+  @Test
+  fun `updateEvent can toggle isMeeting from true to false clears participants`() {
+    val id = SignalDatabase.eventSchedule.insertEvent(
+      Event(
+        title = "Daily Standup",
+        date = 1_735_000_000_000L,
+        time = 1_735_000_100_000L,
+        isMeeting = true,
+        participantIds = listOf("1", "2")
+      )
+    )
+
+    SignalDatabase.eventSchedule.updateEvent(
+      Event(id = id, title = "Daily Standup", date = 1_735_000_000_000L, time = 1_735_000_100_000L, isMeeting = false, participantIds = emptyList())
+    )
+
+    val updated = SignalDatabase.eventSchedule.getAllEvents().single()
+
+    assertThat(updated.isMeeting).isEqualTo(false)
+    assertThat(updated.participantIds).isEqualTo(emptyList<String>())
+  }
 }

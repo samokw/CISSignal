@@ -83,4 +83,38 @@ class EventShareFormatterTest {
 
     assertNull(data)
   }
+
+  // TEST 7: verify toShareText for a meeting event includes standard fields
+  @Test
+  fun toShareTextForMeetingEventIncludesStandardFields() {
+    val event = Event(
+      title = "Sprint Planning",
+      date = 1672531200000L,
+      time = 1672567200000L,
+      isMeeting = true,
+      participantIds = listOf("1", "2")
+    )
+
+    val result = event.toShareText()
+
+    assertTrue(result.contains("Title:"))
+    assertTrue(result.contains("Date:"))
+    assertTrue(result.contains("Time:"))
+  }
+
+  // TEST 8: verify isEventMessage returns true for meeting event share text
+  @Test
+  fun isEventMessageReturnsTrueForMeetingEventShareText() {
+    val event = Event(
+      title = "Sprint Planning",
+      date = 1672531200000L,
+      time = 1672567200000L,
+      isMeeting = true,
+      participantIds = listOf("1")
+    )
+
+    val shareText = event.toShareText()
+
+    assertTrue(shareText.isEventMessage())
+  }
 }
