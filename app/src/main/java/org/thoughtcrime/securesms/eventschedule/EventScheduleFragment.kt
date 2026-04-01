@@ -24,6 +24,7 @@ import org.thoughtcrime.securesms.groups.GroupManager
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientId
 import org.thoughtcrime.securesms.util.CommunicationActions
+import java.util.Calendar
 
 /**
  * Fragment for displaying the list of scheduled events.
@@ -33,7 +34,6 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
   private lateinit var recyclerView: RecyclerView
   private lateinit var emptyStateText: TextView
   private lateinit var adapter: EventScheduleAdapter
-  private lateinit var currentSortOption: EventSortOption
 
   override fun onCreateView(
     inflater: LayoutInflater,
@@ -45,8 +45,6 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-
-    currentSortOption = EventSortOption.getSaved(requireContext())
 
     recyclerView = view.findViewById(R.id.events_recycler_view)
     emptyStateText = view.findViewById(R.id.empty_state_text)
@@ -62,7 +60,8 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
     }
 
     filterTextButton.setOnClickListener {
-      showSortDialog()
+      EventFiltersBottomSheet.create { loadEvents() }
+        .show(childFragmentManager, EventFiltersBottomSheet.TAG)
     }
 
     loadEvents()
@@ -72,43 +71,21 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
     showEventOptionsDialog(event)
   }
 
-  private fun showSortDialog() {
-    val options = arrayOf(
-      getString(R.string.EventSchedule_sort_date_earliest),
-      getString(R.string.EventSchedule_sort_date_latest),
-      getString(R.string.EventSchedule_sort_title_az),
-      getString(R.string.EventSchedule_sort_title_za)
-    )
-
-    val sortValues = arrayOf(
-      EventSortOption.DATE_EARLIEST,
-      EventSortOption.DATE_LATEST,
-      EventSortOption.TITLE_AZ,
-      EventSortOption.TITLE_ZA
-    )
-
-    val checkedIndex = sortValues.indexOf(currentSortOption)
-
-    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-      .setTitle(R.string.EventSchedule_sort_by)
-      .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
-        currentSortOption = sortValues[which]
-        EventSortOption.save(requireContext(), currentSortOption)
-        loadEvents()
-        dialog.dismiss()
-      }
-      .show()
-  }
-
   private fun loadEvents() {
     viewLifecycleOwner.lifecycleScope.launch {
       try {
         val events = withContext(Dispatchers.IO) {
           val db = SignalDatabase.eventSchedule
-          val existing = db.getAllEvents(currentSortOption)
-          Log.d(TAG, "Existing events: ${existing.size}")
+          val sort = EventSortOption.getSaved(requireContext())
+          val all = db.getAllEvents(sort)
+          Log.d(TAG, "Existing events: ${all.size}")
 
-          db.getAllEvents(currentSortOption)
+          val dayFilter = EventDateFilter.getSaved(requireContext())
+          if (dayFilter == null) {
+            all
+          } else {
+            all.filter { isSameCalendarDay(it.date, dayFilter) }
+          }
         }
 
         Log.d(TAG, "Displaying ${events.size} events")
@@ -308,6 +285,13 @@ class EventScheduleFragment : Fragment(), EventScheduleAdapter.OnEventClickListe
         }
       }
     }
+  }
+
+  private fun isSameCalendarDay(eventDateMillis: Long, filterStartOfDayMillis: Long): Boolean {
+    val eventCal = Calendar.getInstance().apply { timeInMillis = eventDateMillis }
+    val filterCal = Calendar.getInstance().apply { timeInMillis = filterStartOfDayMillis }
+    return eventCal.get(Calendar.YEAR) == filterCal.get(Calendar.YEAR) &&
+      eventCal.get(Calendar.DAY_OF_YEAR) == filterCal.get(Calendar.DAY_OF_YEAR)
   }
 
   companion object {

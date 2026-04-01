@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/signal_colorBackground">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/filters_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationIcon="@drawable/symbol_chevron_left_16"
+        app:title="@string/EventSchedule_filters_title"
+        app:titleCentered="true" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="20dp">
+
+        <!-- Date -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/EventSchedule_filter_date_label"
+            android:textAppearance="@style/Signal.Text.LabelMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant" />
+
+        <FrameLayout
+            android:id="@+id/filter_date_field"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/rounded_outline_12_surface1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+
+            <TextView
+                android:id="@+id/filter_date_value"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="44dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
+                android:text="@string/EventSchedule_filter_date_placeholder"
+                android:textAppearance="@style/Signal.Text.BodyLarge"
+                android:textColor="@color/signal_colorOnSurfaceVariant"
+                tools:text="Jan 15, 2026" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:contentDescription="@string/EventSchedule_filter_date_icon"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/symbol_calendar_24"
+                app:tint="@color/signal_colorOnSurfaceVariant" />
+        </FrameLayout>
+
+        <!-- Sort -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/EventSchedule_filter_sort_label"
+            android:textAppearance="@style/Signal.Text.LabelMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant" />
+
+        <FrameLayout
+            android:id="@+id/filter_sort_field"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/rounded_outline_12_surface1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+
+            <TextView
+                android:id="@+id/filter_sort_value"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="44dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
+                android:textAppearance="@style/Signal.Text.BodyLarge"
+                android:textColor="@color/signal_colorOnSurface"
+                tools:text="Newest to Oldest" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
+                android:contentDescription="@string/EventSchedule_filter_sort_icon"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/symbol_chevron_down_24"
+                app:tint="@color/signal_colorOnSurfaceVariant" />
+        </FrameLayout>
+
+        <!-- Actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/filter_apply_button"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/EventSchedule_apply"
+                android:textAppearance="@style/Signal.Text.LabelLarge"
+                app:backgroundTint="@color/signal_colorSurfaceVariant"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/filter_clear_all_button"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/EventSchedule_clear_all"
+                android:textAppearance="@style/Signal.Text.LabelLarge"
+                android:textColor="@color/signal_colorOnSurface" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
