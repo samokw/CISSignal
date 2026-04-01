@@ -1,9 +1,6 @@
 package org.thoughtcrime.securesms.stories
 
 import android.app.Application
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
