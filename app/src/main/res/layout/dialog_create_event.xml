@@ -92,6 +92,37 @@
                 android:maxLines="5" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Meeting Toggle -->
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/meeting_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/CreateEventDialog_is_meeting" />
+
+        <!-- Participants Section (hidden until toggle is on) -->
+        <LinearLayout
+            android:id="@+id/participants_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/add_participants_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/CreateEventDialog_add_participants" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/participants_chip_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
     </LinearLayout>
 
 </ScrollView>

@@ -1,8 +1,7 @@
 package org.thoughtcrime.securesms.stories.viewer.reply.composer
 
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
-import android.annotation.SuppressLint
+import android.animation.Animator
+import android.animation.AnimatorInflater
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -10,7 +9,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiImageView
 import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.util.visible
 
 class StoryReactionBar @JvmOverloads constructor(
   context: Context,
@@ -19,35 +17,33 @@ class StoryReactionBar @JvmOverloads constructor(
 
   var callback: Callback? = null
 
-  private var animatorSet: AnimatorSet? = null
+  private val emojiViews: List<EmojiImageView>
 
   init {
     inflate(context, R.layout.stories_reaction_bar, this)
-    alpha = 0f
-    setBackgroundResource(R.drawable.conversation_reaction_overlay_background)
-  }
 
-  private val emojiViews: List<EmojiImageView> = listOf(
-    findViewById(R.id.reaction_1),
-    findViewById(R.id.reaction_2),
-    findViewById(R.id.reaction_3),
-    findViewById(R.id.reaction_4),
-    findViewById(R.id.reaction_5),
-    findViewById(R.id.reaction_6),
-    findViewById(R.id.reaction_7)
-  )
+    emojiViews = listOf(
+      findViewById(R.id.reaction_1),
+      findViewById(R.id.reaction_2),
+      findViewById(R.id.reaction_3),
+      findViewById(R.id.reaction_4),
+      findViewById(R.id.reaction_5),
+      findViewById(R.id.reaction_6),
+      findViewById(R.id.reaction_7)
+    )
 
-  init {
     if (!isInEditMode) {
       val emojis = SignalStore.emoji.reactions
       emojiViews.forEachIndexed { index, emojiImageView ->
         if (index == emojiViews.lastIndex) {
           emojiImageView.setImageResource(R.drawable.ic_any_emoji_32)
           emojiImageView.setOnClickListener { onOpenReactionPicker() }
-        } else {
+        } else if (index < emojis.size) {
           val emoji = SignalStore.emoji.getPreferredVariation(emojis[index])
           emojiImageView.setImageEmoji(emoji)
           emojiImageView.setOnClickListener { onEmojiSelected(emoji) }
+        } else {
+          emojiImageView.visibility = View.GONE
         }
       }
     }
@@ -57,19 +53,39 @@ class StoryReactionBar @JvmOverloads constructor(
     }
   }
 
-  @SuppressLint("Recycle")
-  fun animateIn() {
-    visible = true
+  fun reveal() {
+    emojiViews.forEachIndexed { index, view ->
+      if (view.visibility != View.VISIBLE) return@forEachIndexed
 
-    animatorSet?.cancel()
-    animatorSet = AnimatorSet().apply {
-      playTogether(
-        emojiViews.flatMap {
-          listOf(ObjectAnimator.ofFloat(it, View.ALPHA, 1f), ObjectAnimator.ofFloat(it, View.TRANSLATION_Y, 0f))
-        } + ObjectAnimator.ofFloat(this@StoryReactionBar, View.ALPHA, 1f)
-      )
+      val animator = AnimatorInflater.loadAnimator(context, R.animator.reactions_scrubber_reveal)
+      animator.setTarget(view)
+      animator.startDelay = (index * resources.getInteger(R.integer.reaction_scrubber_reveal_offset)).toLong()
+      animator.start()
+    }
+  }
 
-      start()
+  fun hideWithAnimation(onHidden: () -> Unit = {}) {
+    var remaining = emojiViews.count { it.visibility == View.VISIBLE }
+
+    if (remaining == 0) {
+      onHidden()
+      return
+    }
+
+    emojiViews.forEach { view ->
+      if (view.visibility != View.VISIBLE) return@forEach
+
+      val animator = AnimatorInflater.loadAnimator(context, R.animator.reactions_scrubber_hide)
+      animator.setTarget(view)
+      animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+        override fun onAnimationEnd(animation: Animator) {
+          remaining -= 1
+          if (remaining == 0) {
+            onHidden()
+          }
+        }
+      })
+      animator.start()
     }
   }
 

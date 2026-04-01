@@ -18,6 +18,8 @@ package org.thoughtcrime.securesms;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 
 import com.annimon.stream.Stream;
 
@@ -49,10 +51,7 @@ public class PushContactSelectionActivity extends ContactSelectionActivity {
   }
 
   protected void initializeToolbar() {
-    getToolbar().setNavigationIcon(R.drawable.ic_check_24);
-    getToolbar().setNavigationOnClickListener(v -> {
-      onFinishedSelection();
-    });
+    getToolbar().setNavigationIcon(null);
   }
 
   protected final void onFinishedSelection() {
@@ -64,6 +63,21 @@ public class PushContactSelectionActivity extends ContactSelectionActivity {
 
     setResult(RESULT_OK, resultIntent);
     finish();
+  }
+
+  @Override
+  public boolean onCreateOptionsMenu(Menu menu) {
+    getMenuInflater().inflate(R.menu.contact_selection_done, menu);
+    return true;
+  }
+
+  @Override
+  public boolean onOptionsItemSelected(MenuItem item) {
+    if (item.getItemId() == R.id.done) {
+      onFinishedSelection();
+      return true;
+    }
+    return super.onOptionsItemSelected(item);
   }
 
   @Override

@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "373583514024",
+    "project_id": "signal-90790",
+    "storage_bucket": "signal-90790.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373583514024:android:ebe02a0b8c999497c0f59d",
+        "android_client_info": {
+          "package_name": "org.thoughtcrime.securesms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9xLHRyW-zAQkqIVKD90T0_zE--e0z5PQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373583514024:android:408550231a20069bc0f59d",
+        "android_client_info": {
+          "package_name": "org.thoughtcrime.securesms.backup"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9xLHRyW-zAQkqIVKD90T0_zE--e0z5PQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373583514024:android:b045980160431553c0f59d",
+        "android_client_info": {
+          "package_name": "org.thoughtcrime.securesms.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9xLHRyW-zAQkqIVKD90T0_zE--e0z5PQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373583514024:android:1a2b3c4d5e6708090a1b2c3d",
+        "android_client_info": {
+          "package_name": "org.thoughtcrime.securesms.instrumentation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9xLHRyW-zAQkqIVKD90T0_zE--e0z5PQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

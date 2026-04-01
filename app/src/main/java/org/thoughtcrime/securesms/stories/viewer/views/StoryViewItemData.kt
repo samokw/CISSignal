@@ -4,5 +4,6 @@ import org.thoughtcrime.securesms.recipients.Recipient
 
 data class StoryViewItemData(
   val recipient: Recipient,
-  val timeViewedInMillis: Long
+  val timeViewedInMillis: Long,
+  val reactionEmoji: String? = null
 )

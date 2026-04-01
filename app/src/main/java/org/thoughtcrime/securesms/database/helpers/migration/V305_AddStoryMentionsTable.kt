@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the story_mention table for tracking users mentioned in story posts.
  */
 @Suppress("ClassName")
-object V302_AddStoryMentionsTable : SignalDatabaseMigration {
+object V305_AddStoryMentionsTable : SignalDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

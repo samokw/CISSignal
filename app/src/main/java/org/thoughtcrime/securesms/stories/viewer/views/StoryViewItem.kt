@@ -52,8 +52,14 @@ object StoryViewItem {
       avatarView.setAvatar(model.storyViewItemData.recipient)
       nameView.text = model.storyViewItemData.recipient.getDisplayName(context)
       val (dateString, dateContentDesc) = formatDate(model.storyViewItemData.timeViewedInMillis)
-      viewedAtView.text = dateString
-      viewedAtView.contentDescription = dateContentDesc
+      val reactionEmoji = model.storyViewItemData.reactionEmoji
+      if (reactionEmoji.isNullOrEmpty()) {
+        viewedAtView.text = dateString
+        viewedAtView.contentDescription = dateContentDesc
+      } else {
+        viewedAtView.text = context.getString(R.string.StoryViewItem__reacted_with_emoji_at_time, reactionEmoji, dateString)
+        viewedAtView.contentDescription = viewedAtView.text
+      }
 
       itemView.setOnClickListener {
         showContextMenu(model)

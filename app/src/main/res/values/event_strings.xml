@@ -9,6 +9,11 @@
     <string name="EventSchedule_add_event">Add event</string>
     <string name="EventSchedule_search_events">Search</string>
     <string name="EventSchedule_filter">Filter</string>
+    <string name="EventSchedule_sort_by">Sort by</string>
+    <string name="EventSchedule_sort_date_earliest">Sort by Date (Earliest First)</string>
+    <string name="EventSchedule_sort_date_latest">Sort by Date (Latest First)</string>
+    <string name="EventSchedule_sort_title_az">Sort by Title (A-Z)</string>
+    <string name="EventSchedule_sort_title_za">Sort by Title (Z-A)</string>
 
     <!-- CreateEventDialog -->
     <string name="CreateEventDialog_event_title_hint">Event Title</string>
@@ -16,4 +21,31 @@
     <string name="CreateEventDialog_select_time">Select Time</string>
     <string name="CreateEventDialog_location_hint">Location (optional)</string>
     <string name="CreateEventDialog_description_hint">Description (optional)</string>
+    <string name="CreateEventDialog_is_meeting">This is a meeting</string>
+    <string name="CreateEventDialog_add_participants">Add Participants</string>
+
+    <!-- ItemEventCard -->
+    <string name="ItemEventCard_meeting_badge">Meeting</string>
+
+    <!-- Notification options popup -->
+    <string name="NotificationOptions_title">Turn on Notifications</string>
+    <string name="NotificationOptions_allow_all">Allow all events</string>
+    <string name="NotificationOptions_allow_this">Allow this event only</string>
+    <string name="NotificationOptions_not_now">Not now</string>
+
+    <!-- EventDetails -->
+    <string name="EventDetails_date">Date</string>
+    <string name="EventDetails_time">Time</string>
+    <string name="EventDetails_location">Location</string>
+    <string name="EventDetails_notes">Notes</string>
+    <string name="EventDetails_notify">Notify</string>
+    <string name="EventDetails_edit">Edit</string>
+    <string name="EventDetails_delete">Delete</string>
+    <string name="EventDetails_share">Share</string>
+    <string name="EventDetails_start_meeting">Meeting</string>
+    <string name="EventDetails_notification_button">Turn on notifications</string>
+    <string name="EventDetails_edit_button">Edit event</string>
+    <string name="EventDetails_delete_button">Delete event</string>
+    <string name="EventDetails_share_button">Share event</string>
+    <string name="EventDetails_start_meeting_button">Start meeting</string>
 </resources>

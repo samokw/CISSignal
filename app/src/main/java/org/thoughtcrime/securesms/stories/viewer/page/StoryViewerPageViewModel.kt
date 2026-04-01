@@ -88,10 +88,11 @@ class StoryViewerPageViewModel(
             state.selectedPostIndex
           }
 
+          val stateWithNewPosts = state.copy(posts = posts, selectedPostIndex = startIndex)
           state.copy(
             isReady = true,
             posts = posts,
-            replyState = resolveSwipeToReplyState(state, startIndex),
+            replyState = resolveSwipeToReplyState(stateWithNewPosts, startIndex),
             selectedPostIndex = startIndex,
             isDisplayingInitialState = isDisplayingInitialState
           )

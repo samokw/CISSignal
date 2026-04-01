@@ -32,7 +32,7 @@ class Compat {
         }
     }
 
-    @TargetApi(16)
+    @androidx.annotation.RequiresApi(16)
     private static void postOnAnimationJellyBean(View view, Runnable runnable) {
         view.postOnAnimation(runnable);
     }

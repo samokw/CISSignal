@@ -86,7 +86,7 @@
         android:id="@+id/views_and_replies_bar"
         android:layout_width="match_parent"
         android:layout_height="48sp"
-        android:background="?selectableItemBackground"
+        android:background="@android:color/holo_purple"
         android:gravity="center"
         android:textAppearance="@style/Signal.Text.Body"
         android:textColor="@color/signal_colorOnSurface"
@@ -216,6 +216,16 @@
         app:layout_constraintTop_toTopOf="@id/story_content_card_touch_interceptor"
         app:srcCompat="@drawable/ic_x_24"
         app:tint="@color/core_white" />
+
+    <org.thoughtcrime.securesms.stories.viewer.reply.composer.StoryReactionBar
+        android:id="@+id/story_reaction_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="32dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/views_and_replies_bar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <FrameLayout
         android:id="@+id/add_wrapper"
