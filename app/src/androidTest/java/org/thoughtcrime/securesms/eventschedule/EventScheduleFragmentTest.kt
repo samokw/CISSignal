@@ -13,6 +13,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.typeText
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -161,6 +162,43 @@ class EventScheduleFragmentTest {
     onView(withId(R.id.events_title)).check(matches(isDisplayed()))
   }
 
+  @Test
+  fun givenMeetingEvent_whenEventClicked_thenStartMeetingOptionShown() {
+    insertMeetingEvent("Sprint Planning")
+
+    val scenario = createScenario()
+    scenario.moveToState(Lifecycle.State.RESUMED)
+
+    waitForLoad()
+
+    onView(withText("Sprint Planning")).perform(click())
+    onView(withText("Start Meeting")).check(matches(isDisplayed()))
+  }
+
+  @Test
+  fun givenRegularEvent_whenEventClicked_thenStartMeetingOptionNotShown() {
+    insertEvent("Stand-up")
+
+    val scenario = createScenario()
+    scenario.moveToState(Lifecycle.State.RESUMED)
+
+    waitForLoad()
+
+    onView(withText("Stand-up")).perform(click())
+    onView(withText("Start Meeting")).check(doesNotExist())
+  }
+
+  @Test
+  fun givenEmptyState_whenAddButtonClicked_thenMeetingSwitchVisible() {
+    val scenario = createScenario()
+    scenario.moveToState(Lifecycle.State.RESUMED)
+
+    waitForLoad()
+
+    onView(withId(R.id.add_event_button)).perform(click())
+    onView(withId(R.id.meeting_switch)).check(matches(isDisplayed()))
+  }
+
   private fun createScenario(): FragmentScenario<EventScheduleFragment> {
     return launchFragmentInContainer<EventScheduleFragment>(
       themeResId = R.style.Signal_DayNight_NoActionBar
@@ -177,6 +215,13 @@ class EventScheduleFragmentTest {
       description = ""
     )
     SignalDatabase.eventSchedule.insertEvent(event)
+  }
+
+  private fun insertMeetingEvent(title: String) {
+    val now = System.currentTimeMillis()
+    SignalDatabase.eventSchedule.insertEvent(
+      Event(title = title, date = now, time = now, isMeeting = true, participantIds = listOf("1"))
+    )
   }
 
   private fun waitForLoad() {

@@ -26,6 +26,22 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
+        <!-- Meeting Badge -->
+        <TextView
+            android:id="@+id/meeting_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@color/signal_colorPrimary"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="@string/ItemEventCard_meeting_badge"
+            android:textColor="@color/signal_colorOnPrimary"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- Event Title -->
         <TextView
             android:id="@+id/event_title"
@@ -39,7 +55,7 @@
             android:ellipsize="end"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toEndOf="@id/event_accent_bar"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/meeting_badge"
             tools:text="Call Grandpa" />
 
         <!-- Event Date -->
@@ -87,6 +103,24 @@
             app:layout_constraintStart_toEndOf="@id/event_accent_bar"
             app:layout_constraintEnd_toEndOf="parent"
             tools:text="By Phone Call" />
+
+        <!-- Participants (meetings only) -->
+        <TextView
+            android:id="@+id/event_participants"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="2dp"
+            android:drawablePadding="4dp"
+            android:textAppearance="@style/Signal.Text.BodyMedium"
+            android:textColor="@color/signal_colorOnSurfaceVariant"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/event_location"
+            app:layout_constraintStart_toEndOf="@id/event_accent_bar"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="Alice, Bob, Charlie" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -98,7 +98,8 @@ public class MessageSender {
     }
   }
 
-  public static void sendStories(@NonNull final Context context,
+  @NonNull
+  public static List<Long> sendStories(@NonNull final Context context,
                                  @NonNull final List<OutgoingMessage> messages,
                                  @Nullable final String metricId,
                                  @Nullable final MessageTable.InsertListener insertListener)
@@ -177,7 +178,7 @@ public class MessageSender {
       database.setTransactionSuccessful();
     } catch (MmsException e) {
       Log.w(TAG, "Failed to send stories.", e);
-      return;
+      return Collections.emptyList();
     } finally {
       database.endTransaction();
     }
@@ -210,6 +211,8 @@ public class MessageSender {
     for (long threadId : threads) {
       threadTable.update(threadId, true, true);
     }
+
+    return messageIds;
   }
 
   public static long send(final Context context,
@@ -332,7 +335,8 @@ public class MessageSender {
     }
   }
 
-  public static void sendMediaBroadcast(@NonNull Context context,
+  @NonNull
+  public static List<Long> sendMediaBroadcast(@NonNull Context context,
                                         @NonNull List<OutgoingMessage> messages,
                                         @NonNull Collection<PreUploadResult> preUploadResults,
                                         boolean overwritePreUploadMessageIds)
@@ -437,7 +441,7 @@ public class MessageSender {
       mmsDatabase.setTransactionSuccessful();
     } catch (MmsException e) {
       Log.w(TAG, "Failed to send messages.", e);
-      return;
+      return Collections.emptyList();
     } finally {
       mmsDatabase.endTransaction();
     }
@@ -454,6 +458,8 @@ public class MessageSender {
         jobManager.add(IndividualSendJob.create(messageId, recipient, true, false), messageDependsOnIds, recipient.getId().toQueueKey());
       }
     }
+
+    return messageIds;
   }
 
   /**

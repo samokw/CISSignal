@@ -177,16 +177,21 @@ class StoryDirectReplyDialogFragment :
   private fun sendReaction(emoji: String, shouldClose: Boolean) {
     lifecycleDisposable += viewModel.sendReaction(emoji)
       .observeOn(AndroidSchedulers.mainThread())
-      .subscribe {
-        setFragmentResult(
-          REQUEST_EMOJI,
-          Bundle().apply {
-            putString(REQUEST_EMOJI, emoji)
+      .subscribe(
+        {
+          setFragmentResult(
+            REQUEST_EMOJI,
+            Bundle().apply {
+              putString(REQUEST_EMOJI, emoji)
+            }
+          )
+          if (shouldClose) {
+            dismissAllowingStateLoss()
           }
-        )
-        if (shouldClose) {
-          dismissAllowingStateLoss()
+        },
+        {
+          Toast.makeText(requireContext(), R.string.message_details_recipient__failed_to_send, Toast.LENGTH_SHORT).show()
         }
-      }
+      )
   }
 }

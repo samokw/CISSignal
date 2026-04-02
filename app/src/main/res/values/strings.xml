@@ -6143,6 +6143,9 @@
     <string name="ImageEditorHud__draw">Draw</string>
     <string name="ImageEditorHud__write_text">Write text</string>
     <string name="ImageEditorHud__add_a_sticker">Add a sticker</string>
+    <string name="ImageEditorHud__mention">Mention someone</string>
+    <string name="StoryMentionContactPickerActivity__mention_someone">Mention someone</string>
+    <string name="story_mention_notification">%1$s mentioned you in their story</string>
     <string name="ImageEditorHud__blur">Blur</string>
     <string name="ImageEditorHud__done_editing">Done editing</string>
     <string name="ImageEditorHud__clear_all">Clear all</string>
@@ -6767,6 +6770,10 @@
     <string name="StoryViewsFragment__remove_viewer">Remove viewer?</string>
     <!-- Dialog message when removing a viewer from a story -->
     <string name="StoryViewsFragment__s_will_still_be_able">%1$s will still be able to view this post, but will not be able to view any future posts you share to %2$s.</string>
+    <!-- Label above viewer list showing total number of reactions -->
+    <string name="StoryViewsFragment__reactions_count">Reactions: %1$d</string>
+    <!-- Subtitle for a viewer row when that viewer reacted to the story. First placeholder is emoji, second is relative time. -->
+    <string name="StoryViewItem__reacted_with_emoji_at_time">Reacted: %1$s • %2$s</string>
     <!-- Story View context menu action to remove them from a story -->
     <string name="StoryViewItem__remove_viewer">Remove viewer</string>
     <!-- Displayed when a story has no replies yet -->
@@ -6953,6 +6960,7 @@
     <string name="StoryGroupReplyFragment__copied_to_clipboard">Copied to clipboard</string>
     <!-- Displayed in story caption when content is longer than 5 lines -->
     <string name="StoryViewerPageFragment__read_more">Read more</string>
+    <string name="StoryViewerPageFragment__mention">Mentioned</string>
     <!-- Displayed in toast after sending a direct reply -->
     <string name="StoryDirectReplyDialogFragment__sending_reply">Sending reply…</string>
     <!-- Displayed in the viewer when a story is no longer available -->

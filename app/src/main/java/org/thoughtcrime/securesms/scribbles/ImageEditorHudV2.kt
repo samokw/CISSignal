@@ -50,6 +50,7 @@ class ImageEditorHudV2 @JvmOverloads constructor(
   private val drawButton: View = findViewById(R.id.image_editor_hud_draw_button)
   private val textButton: View = findViewById(R.id.image_editor_hud_text_button)
   private val stickerButton: View = findViewById(R.id.image_editor_hud_sticker_button)
+  private val mentionButton: View = findViewById(R.id.image_editor_hud_mention_button)
   private val blurButton: View = findViewById(R.id.image_editor_hud_blur_button)
   private val doneButton: View = findViewById(R.id.image_editor_hud_done_button)
   private val drawSeekBar: AppCompatSeekBar = findViewById(R.id.image_editor_hud_draw_color_bar)
@@ -68,13 +69,13 @@ class ImageEditorHudV2 @JvmOverloads constructor(
   private val textStyleToggle: ImageView = findViewById(R.id.image_editor_hud_text_style_button)
   private val rotationDial: RotationDialView = findViewById(R.id.image_editor_hud_crop_rotation_dial)
 
-  private val selectableSet: Set<View> = setOf(drawButton, textButton, stickerButton, blurButton)
+  private val selectableSet: Set<View> = setOf(drawButton, textButton, stickerButton, mentionButton, blurButton)
 
   private val undoTools: Set<View> = setOf(undoButton, clearAllButton)
   private val drawTools: Set<View> = setOf(brushToggle, drawSeekBar, widthSeekBar)
   private val blurTools: Set<View> = setOf(blurToggleContainer, blurHelpText, widthSeekBar)
   private val cropTools: Set<View> = setOf(rotationDial)
-  private val drawButtonRow: Set<View> = setOf(cancelButton, doneButton, drawButton, textButton, stickerButton, blurButton)
+  private val drawButtonRow: Set<View> = setOf(cancelButton, doneButton, drawButton, textButton, stickerButton, mentionButton, blurButton)
   private val cropButtonRow: Set<View> = setOf(cancelButton, doneButton, cropRotateButton, cropFlipButton, cropAspectLockButton)
 
   private val allModeTools: Set<View> = drawTools + blurTools + drawButtonRow + cropButtonRow + textStyleToggle + cropTools
@@ -104,6 +105,7 @@ class ImageEditorHudV2 @JvmOverloads constructor(
     blurButton.setOnClickListener { setMode(Mode.BLUR) }
     textButton.setOnClickListener { setMode(Mode.TEXT) }
     stickerButton.setOnClickListener { setMode(Mode.INSERT_STICKER) }
+    mentionButton.setOnClickListener { setMode(Mode.INSERT_MENTION) }
     brushToggle.setOnClickListener {
       if (currentMode == Mode.DRAW) {
         setMode(Mode.HIGHLIGHT)
@@ -326,6 +328,8 @@ class ImageEditorHudV2 @JvmOverloads constructor(
       Mode.HIGHLIGHT -> presentModeHighlight()
       Mode.INSERT_STICKER -> presentModeMoveSticker()
       Mode.MOVE_STICKER -> presentModeMoveSticker()
+      Mode.INSERT_MENTION -> presentModeMoveSticker()
+      Mode.MOVE_MENTION -> presentModeMoveSticker()
       Mode.DELETE -> presentModeDelete()
       Mode.MOVE_TEXT -> presentModeText()
     }
@@ -513,7 +517,9 @@ class ImageEditorHudV2 @JvmOverloads constructor(
     MOVE_STICKER,
     MOVE_TEXT,
     DELETE,
-    INSERT_STICKER
+    INSERT_STICKER,
+    INSERT_MENTION,
+    MOVE_MENTION
   }
 
   companion object {
