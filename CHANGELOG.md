@@ -6,6 +6,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [v3.0.0] - 2026-04-02
+
+### Added
+
+#### Story Mentions *(merged to main: 2026-04-01 — `31c85b9`)*
+- Added the ability to mention users in stories, with full UI integration. (`0c5b4a1`)
+- Added UI tests for story mentions. (`247abc8`)
+
+#### Event Filters *(merged to main: 2026-03-26 — `e5969a9`, updated 2026-04-01 — `92cc787`)*
+- Added a filters bottom sheet for the events page supporting date filtering and sort options (name, date). (`e5a49d3`)
+- Fixed small bug with sorting by name. (`f6437b4`)
+
+#### Meeting Links *(merged to main: 2026-03-19 — `af8cbcb`, 2026-04-01 — `e96f0cf`)*
+- Added meeting link support for events, including UI for creating and viewing links in event details. (`9a6210d`)
+- Added UI tests for meeting links. (`c168f2a`)
+
+#### Double-Tap Reactions *(merged to main: 2026-03-31 — `4e0a4c6`)*
+- Added double-tap gesture to react to messages, with full UI implementation. (`bd95b56`)
+- Added UI tests for double-tap reactions. (`61e8282`)
+
+#### Event Notifications *(merged to main: 2026-03-31 — `464c173`)*
+- Added push notification support for events, including database migration to store notification settings. (`f0d627e`)
+- Added unit tests for event notifications. (`e330a72`)
+
+#### Story Reactions *(merged to main: 2026-03-24 — `9209498`)*
+- Added reaction support for stories. (`4464601`)
+
+#### Performance Monitoring *(merged to main: 2026-03-11 — `98d4287`)*
+- Integrated Firebase Performance Monitoring for activity tracking. (`791a97a`)
+
+### CI / Tooling
+- Added `analyze_logs.sh` script and a new `analyze` pipeline stage that parses build/lint/test logs and outputs a summary report. (`93aa261`, merged `3de4538`, iterated through `043eb94`)
+
+---
+
 ## [v2.0.0] - 2026-03-05
 
 ### Added
