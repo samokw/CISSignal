@@ -59,6 +59,7 @@ open class SignalDatabase(private val context: Application, databaseSecret: Data
   val storageIdDatabase: UnknownStorageIdTable = UnknownStorageIdTable(context, this)
   val remappedRecordTables: RemappedRecordTables = RemappedRecordTables(context, this)
   val mentionTable: MentionTable = MentionTable(context, this)
+  val storyMentionTable: StoryMentionTable = StoryMentionTable(context, this)
   val paymentTable: PaymentTable = PaymentTable(context, this)
   val chatColorsTable: ChatColorsTable = ChatColorsTable(context, this)
   val emojiSearchTable: EmojiSearchTable = EmojiSearchTable(context, this)
@@ -137,6 +138,7 @@ open class SignalDatabase(private val context: Application, databaseSecret: Data
     db.execSQL(ReactionTable.CREATE_TABLE)
     db.execSQL(DonationReceiptTable.CREATE_TABLE)
     db.execSQL(StorySendTable.CREATE_TABLE)
+    db.execSQL(StoryMentionTable.CREATE_TABLE)
     db.execSQL(CdsTable.CREATE_TABLE)
     db.execSQL(RemoteMegaphoneTable.CREATE_TABLE)
     db.execSQL(PendingPniSignatureMessageTable.CREATE_TABLE)
@@ -172,6 +174,7 @@ open class SignalDatabase(private val context: Application, databaseSecret: Data
     executeStatements(db, NotificationProfileTables.CREATE_INDEXES)
     executeStatements(db, DonationReceiptTable.CREATE_INDEXS)
     executeStatements(db, StorySendTable.CREATE_INDEXS)
+    executeStatements(db, StoryMentionTable.CREATE_INDEXES)
     executeStatements(db, DistributionListTables.CREATE_INDEXES)
     executeStatements(db, PendingPniSignatureMessageTable.CREATE_INDEXES)
     executeStatements(db, CallTable.CREATE_INDEXES)
@@ -456,6 +459,11 @@ open class SignalDatabase(private val context: Application, databaseSecret: Data
     @get:JvmName("mentions")
     val mentions: MentionTable
       get() = instance!!.mentionTable
+
+    @get:JvmStatic
+    @get:JvmName("storyMentions")
+    val storyMentions: StoryMentionTable
+      get() = instance!!.storyMentionTable
 
     @get:JvmStatic
     @get:JvmName("messages")

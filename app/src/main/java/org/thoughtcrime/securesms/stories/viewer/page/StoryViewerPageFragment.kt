@@ -50,6 +50,7 @@ import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.launch
 import org.signal.core.util.DimensionUnit
 import org.signal.core.util.concurrent.LifecycleDisposable
+import org.signal.core.util.concurrent.SimpleTask
 import org.signal.core.util.dp
 import org.signal.core.util.getParcelableCompat
 import org.signal.core.util.logging.Log
@@ -67,6 +68,7 @@ import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectFor
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragmentArgs
 import org.thoughtcrime.securesms.database.AttachmentTable
+import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.mediapreview.MediaPreviewFragment
@@ -207,6 +209,7 @@ class StoryViewerPageFragment :
     val largeCaption: EmojiTextView = view.findViewById(R.id.story_large_caption)
     val largeCaptionOverlay: View = view.findViewById(R.id.story_large_caption_overlay)
     reactionAnimationView = view.findViewById(R.id.on_reaction_sent_view)
+    val mentionIndicator: TextView = view.findViewById(R.id.story_mention_indicator)
     val storyGradientTop: View = view.findViewById(R.id.story_gradient_top)
     val storyGradientBottom: View = view.findViewById(R.id.story_bottom_gradient_container)
     val storyVolumeOverlayView: StoryVolumeOverlayView = view.findViewById(R.id.story_volume_overlay)
@@ -474,6 +477,7 @@ class StoryViewerPageFragment :
         presentDate(date, post)
         presentDistributionList(distributionList, post)
         presentCaption(caption, largeCaption, largeCaptionOverlay, post)
+        presentMentionIndicator(mentionIndicator, post)
 
         val durations: Map<Int, Long> = state.posts
           .mapIndexed { index, storyPost ->
@@ -1078,6 +1082,24 @@ class StoryViewerPageFragment :
         }
       }
     }
+  }
+
+  private fun presentMentionIndicator(mentionIndicator: TextView, storyPost: StoryPost) {
+    val messageId = storyPost.conversationMessage.messageRecord.id
+    SimpleTask.run(viewLifecycleOwner.lifecycle, {
+      SignalDatabase.storyMentions.getMentionsForStory(messageId)
+    }, { mentions ->
+      if (mentions.isNotEmpty()) {
+        mentionIndicator.visible = true
+        mentionIndicator.setOnClickListener {
+          val firstMention = mentions.first()
+          RecipientBottomSheetDialogFragment.show(childFragmentManager, firstMention.recipientId, null)
+        }
+      } else {
+        mentionIndicator.visible = false
+        mentionIndicator.setOnClickListener(null)
+      }
+    })
   }
 
   fun linkifyUrlLinks(spannable: Spannable) {

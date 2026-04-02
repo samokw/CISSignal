@@ -6143,6 +6143,9 @@
     <string name="ImageEditorHud__draw">Draw</string>
     <string name="ImageEditorHud__write_text">Write text</string>
     <string name="ImageEditorHud__add_a_sticker">Add a sticker</string>
+    <string name="ImageEditorHud__mention">Mention someone</string>
+    <string name="StoryMentionContactPickerActivity__mention_someone">Mention someone</string>
+    <string name="story_mention_notification">%1$s mentioned you in their story</string>
     <string name="ImageEditorHud__blur">Blur</string>
     <string name="ImageEditorHud__done_editing">Done editing</string>
     <string name="ImageEditorHud__clear_all">Clear all</string>
@@ -6957,6 +6960,7 @@
     <string name="StoryGroupReplyFragment__copied_to_clipboard">Copied to clipboard</string>
     <!-- Displayed in story caption when content is longer than 5 lines -->
     <string name="StoryViewerPageFragment__read_more">Read more</string>
+    <string name="StoryViewerPageFragment__mention">Mentioned</string>
     <!-- Displayed in toast after sending a direct reply -->
     <string name="StoryDirectReplyDialogFragment__sending_reply">Sending reply…</string>
     <!-- Displayed in the viewer when a story is no longer available -->

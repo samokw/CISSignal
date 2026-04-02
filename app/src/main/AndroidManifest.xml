@@ -741,6 +741,12 @@
             android:theme="@style/Signal.DayNight.NoActionBar" />
 
         <activity
+            android:name=".scribbles.StoryMentionContactPickerActivity"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:exported="false"
+            android:theme="@style/Signal.DayNight.NoActionBar" />
+
+        <activity
             android:name=".profiles.edit.CreateProfileActivity"
             android:exported="false"
             android:theme="@style/TextSecure.LightRegistrationTheme"

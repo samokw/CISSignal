@@ -206,7 +206,7 @@ public final class EditorElement implements Parcelable {
     return children.get(i);
   }
 
-  void forAllInTree(@NonNull PerElementFunction function) {
+  public void forAllInTree(@NonNull PerElementFunction function) {
     function.apply(this);
     for (EditorElement child : children) {
       child.forAllInTree(function);

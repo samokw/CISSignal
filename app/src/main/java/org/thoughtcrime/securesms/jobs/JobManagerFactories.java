@@ -274,6 +274,7 @@ public final class JobManagerFactories {
       put(StorageRotateManifestJob.KEY,                new StorageRotateManifestJob.Factory());
       put(SyncSystemContactLinksJob.KEY,               new SyncSystemContactLinksJob.Factory());
       put(MultiDeviceStorySendSyncJob.KEY,             new MultiDeviceStorySendSyncJob.Factory());
+      put(StoryMentionNotificationJob.KEY,              new StoryMentionNotificationJob.Factory());
       put(ResetSvrGuessCountJob.KEY,                   new ResetSvrGuessCountJob.Factory());
       put(RetryPendingSendsJob.KEY,                    new RetryPendingSendsJob.Factory());
       put(RetryPendingSendSecondCheckJob.KEY,          new RetryPendingSendSecondCheckJob.Factory());

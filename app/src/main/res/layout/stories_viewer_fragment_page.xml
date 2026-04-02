@@ -129,6 +129,26 @@
         app:barrierDirection="bottom"
         app:constraint_referenced_ids="progress, story_content_card_touch_interceptor" />
 
+    <TextView
+        android:id="@+id/story_mention_indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/rounded_rectangle_secondary_18"
+        android:drawablePadding="4dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:text="@string/StoryViewerPageFragment__mention"
+        android:textAppearance="@style/Signal.Text.BodySmall"
+        android:textColor="@color/core_white"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/symbol_at_24"
+        app:drawableTint="@color/core_white"
+        app:layout_constraintBottom_toTopOf="@id/story_from_barrier"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:visibility="visible" />
+
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/story_from_barrier"
         android:layout_width="wrap_content"

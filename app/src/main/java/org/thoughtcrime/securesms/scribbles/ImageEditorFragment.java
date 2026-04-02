@@ -58,10 +58,12 @@ import org.thoughtcrime.securesms.mms.PushMediaConstraints;
 import org.thoughtcrime.securesms.mms.SentMediaQuality;
 import org.thoughtcrime.securesms.permissions.Permissions;
 import org.thoughtcrime.securesms.providers.BlobProvider;
+import org.thoughtcrime.securesms.recipients.RecipientId;
 import org.thoughtcrime.securesms.scribbles.stickers.AnalogClockStickerRenderer;
 import org.thoughtcrime.securesms.scribbles.stickers.DigitalClockStickerRenderer;
 import org.thoughtcrime.securesms.scribbles.stickers.FeatureSticker;
 import org.thoughtcrime.securesms.scribbles.stickers.TappableRenderer;
+import org.signal.imageeditor.core.renderers.MentionTextRenderer;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.ParcelUtil;
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil;
@@ -97,6 +99,7 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
   private static final String KEY_MODE      = "mode";
 
   private static final int SELECT_STICKER_REQUEST_CODE = 124;
+  private static final int SELECT_MENTION_REQUEST_CODE = 125;
 
   private static final int DRAW_HUD_PROTECTION = ViewUtil.dpToPx(72);
   private static final int CROP_HUD_PROTECTION = ViewUtil.dpToPx(144);
@@ -446,6 +449,21 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
         hasMadeAnEditThisSession = true;
         imageEditorHud.setMode(ImageEditorHudV2.Mode.MOVE_STICKER);
       }
+    } else if (resultCode == RESULT_OK && requestCode == SELECT_MENTION_REQUEST_CODE && data != null) {
+      RecipientId recipientId = data.getParcelableExtra(StoryMentionContactPickerActivity.EXTRA_RECIPIENT_ID);
+      String      displayName = data.getStringExtra(StoryMentionContactPickerActivity.EXTRA_DISPLAY_NAME);
+
+      if (recipientId != null && displayName != null) {
+        MentionTextRenderer renderer = new MentionTextRenderer("@" + displayName, recipientId.toLong());
+        EditorElement       element  = new EditorElement(renderer, EditorModel.Z_STICKERS);
+
+        imageEditorView.getModel().addElementCentered(element, 0.3f);
+        setCurrentSelection(element);
+        hasMadeAnEditThisSession = true;
+        imageEditorHud.setMode(ImageEditorHudV2.Mode.MOVE_MENTION);
+      } else {
+        imageEditorHud.setMode(ImageEditorHudV2.Mode.DRAW);
+      }
     } else {
       imageEditorHud.setMode(ImageEditorHudV2.Mode.DRAW);
     }
@@ -503,7 +521,16 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
         break;
       }
 
+      case INSERT_MENTION: {
+        Intent intent = StoryMentionContactPickerActivity.Companion.createIntent(requireContext());
+        startActivityForResult(intent, SELECT_MENTION_REQUEST_CODE);
+        break;
+      }
+
       case MOVE_STICKER:
+        break;
+
+      case MOVE_MENTION:
         break;
 
       case MOVE_TEXT:
@@ -871,7 +898,9 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
            mode == ImageEditorHudV2.Mode.TEXT ||
            mode == ImageEditorHudV2.Mode.MOVE_STICKER ||
            mode == ImageEditorHudV2.Mode.MOVE_TEXT ||
-           mode == ImageEditorHudV2.Mode.INSERT_STICKER;
+           mode == ImageEditorHudV2.Mode.INSERT_STICKER ||
+           mode == ImageEditorHudV2.Mode.INSERT_MENTION ||
+           mode == ImageEditorHudV2.Mode.MOVE_MENTION;
   }
 
   private void onPopEditorMode() {
@@ -895,6 +924,8 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
         break;
       case INSERT_STICKER:
       case MOVE_STICKER:
+      case INSERT_MENTION:
+      case MOVE_MENTION:
       case MOVE_TEXT:
       case DELETE:
       case TEXT:
@@ -990,6 +1021,9 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
         if (imageEditorHud.getMode() != ImageEditorHudV2.Mode.TEXT) {
           imageEditorHud.setMode(ImageEditorHudV2.Mode.MOVE_TEXT);
         }
+      } else if (editorElement != null && editorElement.getRenderer() instanceof MentionTextRenderer) {
+        editorElement.animatePartialFadeIn(imageEditorView::invalidate);
+        imageEditorHud.setMode(ImageEditorHudV2.Mode.MOVE_MENTION);
       } else if (editorElement != null && editorElement.getRenderer() instanceof UriGlideRenderer) {
         editorElement.animatePartialFadeIn(imageEditorView::invalidate);
         imageEditorHud.setMode(ImageEditorHudV2.Mode.MOVE_STICKER);
@@ -1012,6 +1046,8 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
       if (currentSelection != null) {
         if (editorElement.getRenderer() instanceof MultiLineTextRenderer) {
           setTextElement(editorElement, (ColorableRenderer) editorElement.getRenderer(), imageEditorView.isTextEditing());
+        } else if (editorElement.getRenderer() instanceof MentionTextRenderer) {
+          imageEditorHud.setMode(ImageEditorHudV2.Mode.MOVE_MENTION);
         } else {
           if (editorElement.getRenderer() instanceof TappableRenderer) {
             ((TappableRenderer) editorElement.getRenderer()).onTapped();
