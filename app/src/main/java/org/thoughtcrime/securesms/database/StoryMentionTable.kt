@@ -26,6 +26,21 @@ class StoryMentionTable(context: Context, databaseHelper: SignalDatabase) : Data
 
     private const val MESSAGE_ID_INDEX = "story_mention_message_id_index"
     private const val RECIPIENT_ID_INDEX = "story_mention_recipient_id_index"
+
+    val CREATE_TABLE = """
+      CREATE TABLE $TABLE_NAME (
+        $ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        $MESSAGE_ID INTEGER NOT NULL REFERENCES ${MessageTable.TABLE_NAME} ($ID) ON DELETE CASCADE,
+        $RECIPIENT_ID INTEGER NOT NULL,
+        $RANGE_START INTEGER NOT NULL,
+        $RANGE_LENGTH INTEGER NOT NULL
+      )
+    """.trimIndent()
+
+    val CREATE_INDEXES = arrayOf(
+      "CREATE INDEX $MESSAGE_ID_INDEX ON $TABLE_NAME ($MESSAGE_ID)",
+      "CREATE INDEX $RECIPIENT_ID_INDEX ON $TABLE_NAME ($RECIPIENT_ID)"
+    )
   }
 
   fun insert(messageId: Long, mentions: Collection<Mention>) {
