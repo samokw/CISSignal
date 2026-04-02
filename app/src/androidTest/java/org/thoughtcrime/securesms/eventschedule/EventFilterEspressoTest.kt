@@ -14,8 +14,10 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.hamcrest.Description
 import org.hamcrest.Matcher
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +30,13 @@ class EventFilterEspressoTest {
 
   @get:Rule
   val harness = SignalActivityRule(othersCount = 10)
+
+  @Before
+  fun resetEventFilters() {
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    EventDateFilter.save(context, null)
+    EventSortOption.save(context, EventSortOption.DATE_EARLIEST)
+  }
 
   // Fixed timestamps so that chronological order differs from alphabetical order
   private val jan1 = 1_735_689_600_000L
@@ -45,19 +54,20 @@ class EventFilterEspressoTest {
     onView(withText(R.string.EventSchedule_filter)).check(matches(isDisplayed()))
   }
 
-  // TEST 2: verify clicking the filter button opens the sort dialog with the correct title
+  // TEST 2: verify clicking the filter button opens the filters sheet
   @Test
-  fun givenFragmentLoaded_whenFilterButtonClicked_thenSortDialogIsDisplayed() {
+  fun givenFragmentLoaded_whenFilterButtonClicked_thenFiltersSheetIsDisplayed() {
     val scenario = createScenario()
     scenario.moveToState(Lifecycle.State.RESUMED)
     waitForLoad()
 
     onView(withId(R.id.filter_text_button)).perform(click())
+    waitForLoad()
 
-    onView(withText(R.string.EventSchedule_sort_by)).check(matches(isDisplayed()))
+    onView(withText(R.string.EventSchedule_filters_title)).check(matches(isDisplayed()))
   }
 
-  // TEST 3: verify the sort dialog shows all four sort options
+  // TEST 3: verify the sort picker shows all four sort options after opening the sort field
   @Test
   fun givenSortDialogOpen_whenViewed_thenAllFourSortOptionsAreDisplayed() {
     val scenario = createScenario()
@@ -65,6 +75,8 @@ class EventFilterEspressoTest {
     waitForLoad()
 
     onView(withId(R.id.filter_text_button)).perform(click())
+    waitForLoad()
+    onView(withId(R.id.filter_sort_field)).perform(click())
 
     onView(withText(R.string.EventSchedule_sort_date_earliest)).check(matches(isDisplayed()))
     onView(withText(R.string.EventSchedule_sort_date_latest)).check(matches(isDisplayed()))
@@ -82,7 +94,10 @@ class EventFilterEspressoTest {
     waitForLoad()
 
     onView(withId(R.id.filter_text_button)).perform(click())
+    waitForLoad()
+    onView(withId(R.id.filter_sort_field)).perform(click())
     onView(withText(R.string.EventSchedule_sort_date_earliest)).perform(click())
+    onView(withId(R.id.filter_apply_button)).perform(click())
     waitForLoad()
 
     // Alpha Meeting (Jan 1) should be first
@@ -101,7 +116,10 @@ class EventFilterEspressoTest {
     waitForLoad()
 
     onView(withId(R.id.filter_text_button)).perform(click())
+    waitForLoad()
+    onView(withId(R.id.filter_sort_field)).perform(click())
     onView(withText(R.string.EventSchedule_sort_date_latest)).perform(click())
+    onView(withId(R.id.filter_apply_button)).perform(click())
     waitForLoad()
 
     // Bravo Lecture (Feb 15) should be first
@@ -120,7 +138,10 @@ class EventFilterEspressoTest {
     waitForLoad()
 
     onView(withId(R.id.filter_text_button)).perform(click())
+    waitForLoad()
+    onView(withId(R.id.filter_sort_field)).perform(click())
     onView(withText(R.string.EventSchedule_sort_title_az)).perform(click())
+    onView(withId(R.id.filter_apply_button)).perform(click())
     waitForLoad()
 
     // Alpha Meeting should be first alphabetically
@@ -139,7 +160,10 @@ class EventFilterEspressoTest {
     waitForLoad()
 
     onView(withId(R.id.filter_text_button)).perform(click())
+    waitForLoad()
+    onView(withId(R.id.filter_sort_field)).perform(click())
     onView(withText(R.string.EventSchedule_sort_title_za)).perform(click())
+    onView(withId(R.id.filter_apply_button)).perform(click())
     waitForLoad()
 
     // Charlie Workshop should be first in reverse alphabetical order
